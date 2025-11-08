@@ -3,6 +3,44 @@
 #include "pico/stdlib.h"
 #include "defs.h"
 
+#include "pico/stdlib.h"
+#include "hardware/flash.h"
+#include "pico/flash.h"
+#include "hardware/sync.h"
+#include <string.h>
+
+
+struct write_to_flash_params {
+    const uint8_t *data; 
+    uint32_t offset; 
+    size_t len;
+};
+
+void __no_inline_not_in_flash_func(_write_to_flash)(void* p) {
+    struct write_to_flash_params* param = (struct write_to_flash_params*)p;
+    uint32_t ints = save_and_disable_interrupts();
+    uint32_t flash_sector_start = FLASH_SECTOR_SIZE * (param->offset/FLASH_SECTOR_SIZE);
+    uint32_t sector_offset = param->offset%FLASH_SECTOR_SIZE;
+    size_t erase_size = FLASH_SECTOR_SIZE * ((sector_offset + param->len)/FLASH_SECTOR_SIZE + ((sector_offset + param->len)%FLASH_SECTOR_SIZE == 0 ? 0 : 1));
+    flash_range_erase(flash_sector_start, erase_size);
+    uint32_t flash_page_start = FLASH_PAGE_SIZE * (param->offset/FLASH_PAGE_SIZE);
+    uint32_t page_offset = param->offset%FLASH_PAGE_SIZE;
+    size_t program_size = FLASH_PAGE_SIZE * ((page_offset + param->len)/FLASH_PAGE_SIZE + ((page_offset + param->len)%FLASH_PAGE_SIZE == 0 ? 0 : 1));
+    uint8_t data[program_size];
+    memset(data, 0xFF, sizeof(data));
+    strncpy(data+page_offset, param->data, param->len);
+    flash_range_program(flash_page_start, data, program_size);
+    restore_interrupts(ints);
+}
+
+void write_to_flash(const void * data, uint32_t address, size_t size) {
+    if(flash_safe_execute_core_init()) {
+        struct write_to_flash_params p = {data, address, size};
+        flash_safe_execute(_write_to_flash, (void*)&p, UINT32_MAX);
+        flash_safe_execute_core_deinit();
+    }
+}
+
 extern void clear_display();                                                                     // display.c
 extern void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message); // display.c
 extern void clear_program();                                                                     // z80.c
@@ -63,6 +101,16 @@ int receive()
         ch = getchar_timeout_us(1000000); // 1000 ms
     }
     program_len = i;
+
+    write_to_flash(program, 0x1F8000, program_len);
+
+/*
+    uint8_t *read_ptr = (uint8_t*)(0x001FFFFF+XIP_BASE);
+    while(read_ptr>XIP_BASE) {
+        printf("%c", *read_ptr);
+        read_ptr--;
+    }
+*/
     printf("Got program");
     for (int i = 0; i < program_len; i++)
     {

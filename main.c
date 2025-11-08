@@ -17,6 +17,7 @@ extern void menu();               // menu.c
 extern bool run_button();         // menu.c
 extern void give_display();       // display.c
 extern void take_display();       // display.c
+extern uint8_t program[];         // z80.c
 
 // if true, rp is in control of display.
 // if false, z80 is in control of display.
@@ -138,6 +139,12 @@ int main()
 
     display_init();
     clear_program();
+
+    uint8_t *read_ptr = (uint8_t*)(0x1F8000+XIP_BASE);
+    uint32_t i = 0;
+    while(read_ptr<0x1FFFFF) {
+        program[i++ & (TOTAL_RAM_LEN-1)] = *read_ptr;
+    }
 
     while (1)
     {
