@@ -285,6 +285,7 @@ void write_string(char *c, bool reverse)
 // if clear, the space in the row after the message will be cleared.
 void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message)
 {
+    column *= 8;
     cursor(row, column);
     write_string(message, inverse);
     if (clear)
