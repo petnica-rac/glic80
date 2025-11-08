@@ -11,7 +11,6 @@
 
 2. Build the project:
 	```bash
-	mkdir build
 	cd build
 	cmake ..
 	make
