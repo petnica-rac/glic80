@@ -97,8 +97,12 @@ void menu()
     write_display(row++, 0, false, false, "WAITING CODE...");
     if (program_len > 0)
     {
-        write_display(row++, 0, false, false, "PUSH X TO RUN");
-        write_display(row++, 0, false, false, filename);
+        row++;
+        write_display(row, 0, false, true, "PUSH");
+        write_display(row, 5, true, false, "X");
+        write_display(row, 7, false, false, "TO RUN");
+
+        write_display(15, 0, false, false, "2025-11-06 23:00");
     }
     if (receive())
     {
