@@ -100,6 +100,18 @@ const uint8_t * get_bank_read_mm(uint32_t bank_physical_address) {
     return (const uint8_t *) XIP_BASE+bank_physical_address;
 }
 
+void delete_bank(int bank) {
+    hard_assert(bank<TOTAL_BANKS);
+    struct bank_metadata bm = read_bank_metadata();
+    bm.size[bank] = 0;
+    memcpy(bm.names[bank], EMPTY_BANK_STRING, sizeof(EMPTY_BANK_STRING));
+    write_bank_metadata_to_flash(&bm);
+}
+
+void delete_all_banks() {
+    for(int i = 0; i<TOTAL_BANKS; i++) delete_bank(i);
+}
+
 void update_bank(int bank, uint8_t * program, size_t program_len) {
     hard_assert(bank<TOTAL_BANKS);
     struct bank_metadata bm = read_bank_metadata();
