@@ -21,12 +21,15 @@ extern void take_display();       // display.c
 extern uint8_t program[];         // z80.c
 extern int program_len;           // z80.c
 extern const uint8_t * get_bank_read_mm();          // menu.c
-extern uint32_t get_bank_physical_address(int i);        // menu.c
+extern uint32_t get_bank_physical_address(int i);   // menu.c
 extern struct bank_metadata read_bank_metadata();   // menu.c
 extern void load_bank(int bank);                    //menu.c
 
 
 int bank_id = 7;
+extern menu_state_t menu_state;   // menu.c
+extern button_event_t get_button_event(void);
+extern void debug();
 
 // if true, rp is in control of display.
 // if false, z80 is in control of display.
