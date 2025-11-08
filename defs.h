@@ -32,8 +32,8 @@
 #define PIN_ALTFN 7 // whatever is needed for an extra pin to toggle state
 //
 #define TOTAL_RAM_LEN 0x8000
-#define VIDEO_RAM_START 0x7800
-#define VIDEO_RAM_LEN 0x0800
+#define VIDEO_RAM_START 0x7700
+#define VIDEO_RAM_LEN 0x0900
 #define PROGRAM_RAM_START 0x0000
 #define PROGRAM_RAM_LEN VIDEO_RAM_START
 

@@ -18,7 +18,7 @@
 
 extern uint8_t VFont[];
 
-// 2 kB of video ram is stored here
+// 2 kB + 256 bytes of video ram is stored here
 uint8_t video_ram[VIDEO_RAM_LEN];
 
 static struct repeating_timer oled_refresh_timer;
@@ -63,7 +63,7 @@ void vram_advance()
         // this needs to be fast... So, lets dig under the hood :)
         sio_hw->gpio_clr = PIN_MNEXT_MASK;
         sio_hw->gpio_set = PIN_MNEXT_MASK;
-        //  next_address();
+        // next_address();
     }
 }
 
@@ -213,19 +213,48 @@ void send_display()
         // set column address
         send_oled_command(0x00);
         send_oled_command(0x10);
-#if true  // 7 ms
-        for (uint8_t pos = 0; pos < 128; pos++)
+
+        for(uint8_t i = 0; i < 16; i++)
         {
-            send_oled_data(video_ram[index++]);
+            uint8_t ch = video_ram[page * 16 + i];
+            if(ch)
+            {
+                if (ch & 0x80)
+                {
+                    for (int j = 0; j < 8; j++)
+                    {
+                        send_oled_data(~VFont[((ch & 0x7f) << 3) + j]);
+                    }
+                }
+                else  // (ch > 127)
+                {
+                    for (int j = 0; j < 8; j++)
+                    {
+                        send_oled_data(VFont[(ch << 3) + j]);
+                    }
+                }
+            }
+            else
+            {
+                for (int j = 0; j < 8; j++)
+                {
+                    send_oled_data(video_ram[(((page << 4) + i) << 3) + 256 + j]);
+                }
+            }
         }
-#else
-        // Send data to OLED a bit faster.  (4.5 ms, but with side effects. To be explored...)
-        gpio_put(PIN_MDISP, 0);                               // display CS active
-        gpio_put(PIN_MDATA, 1);                               // data register
-        spi_write_blocking(SPI_PORT, &video_ram[index], 128); // send data to SPI
-        gpio_put(PIN_MDISP, 1);                               // display CS inactive
-        index += 128;
-#endif
+// #if true  // 7 ms
+        // for (uint8_t pos = 0; pos < 128; pos++)
+        // {
+        //     send_oled_data(video_ram[index++]);
+        // }
+// #else
+//         // Send data to OLED a bit faster.  (4.5 ms, but with side effects. To be explored...)
+//         gpio_put(PIN_MDISP, 0);                               // display CS active
+//         gpio_put(PIN_MDATA, 1);                               // data register
+//         spi_write_blocking(SPI_PORT, &video_ram[index], 128); // send data to SPI
+//         gpio_put(PIN_MDISP, 1);                               // display CS inactive
+//         index += 128;
+// #endif
     }
     gpio_put(PIN_ALTFN, 0);
 }
