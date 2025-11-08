@@ -16,6 +16,16 @@
 #define EMPTY_BANK_STRING "<Empty>         "
 #define NO_NAME_BANK_STRING "<No name>       "
 
+extern void clear_display();                                                                     // display.c
+extern void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message); // display.c
+extern void clear_program();                                                                     // z80.c
+extern uint8_t program[];                                                                        // z80.c
+extern int program_len;                                                                          // z80.c
+extern int bank_id;                                                                              // main.c
+
+int buffer_len;
+char filename[17];
+
 struct write_to_flash_params {
     const uint8_t *data; 
     uint32_t offset; 
@@ -104,15 +114,13 @@ void update_bank(int bank, uint8_t * program, size_t program_len) {
     //printf("`bank %d\n`%x %x %x | %c %c %c | %d`\n", bank, al[0], al[1], al[2], sk.names[bank][0], sk.names[bank][1], sk.names[bank][2], sk.size[bank]);
 }
 
-extern void clear_display();                                                                     // display.c
-extern void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message); // display.c
-extern void clear_program();                                                                     // z80.c
-extern uint8_t program[];                                                                        // z80.c
-extern int program_len;                                                                          // z80.c
-extern int bank_id;                                                                              // main.c
-
-int buffer_len;
-char filename[17];
+void load_bank(int bank) {
+    hard_assert(bank<TOTAL_BANKS);
+    const uint8_t * bank_memory = get_bank_read_mm(get_bank_physical_address(bank));
+    struct bank_metadata m = read_bank_metadata();
+    program_len = m.size[bank];
+    memcpy(program, bank_memory, program_len);
+}
 
 // run_button returns true when RUN button is released
 bool run_button()
