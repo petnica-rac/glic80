@@ -94,10 +94,10 @@ void menu()
     uint8_t row = 0;
     printf("Entering menu...%d\n", program_len);
     clear_display();
-    write_display(row++, 0, false, false, "\x07\x08\x07 TEST...");
+    write_display(row++, 0, false, false, "WAITING CODE...");
     if (program_len > 0)
     {
-        write_display(row++, 0, false, false, "Push RUN to run");
+        write_display(row++, 0, false, false, "PUSH X TO RUN");
         write_display(row++, 0, false, false, filename);
     }
     if (receive())
