@@ -89,7 +89,7 @@ int receive()
             break;
         }
         // timeout
-        if (program_len > 0 && run_button())
+        if (/*program_len > 0 && */run_button())
         {
             return 0;
         }
