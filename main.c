@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "pico/stdlib.h"
 #include "hardware/spi.h"
 #include "hardware/pio.h"
@@ -19,6 +20,12 @@ extern void give_display();       // display.c
 extern void take_display();       // display.c
 extern uint8_t program[];         // z80.c
 extern int program_len;           // z80.c
+extern const uint8_t * get_bank_read_mm();          // menu.c
+extern uint32_t get_bank_physical_address(int i);        // menu.c
+extern struct bank_metadata read_bank_metadata();   // menu.c
+
+
+int bank_id = 15;
 
 // if true, rp is in control of display.
 // if false, z80 is in control of display.
@@ -141,12 +148,30 @@ int main()
     display_init();
     clear_program();
 
-    uint8_t *read_ptr = (uint8_t*)(XIP_BASE+0x1F8000);
+    //for(int j = 0; j < 10000; j++) printf("nesto\n");
+    const uint8_t * bank_memory = get_bank_read_mm(get_bank_physical_address(bank_id));
+    struct bank_metadata m= read_bank_metadata();
+    //printf("|%c %c %c|", m.names[0][0],m.names[0][1],m.names[0][2]); 
+    //printf("%c %c %c", m.names[1][0],m.names[1][1],m.names[1][2]); 
+    //printf("|%d|", m.size[0]); 
+    //printf("%c %c %c", m.names[15][0],m.names[15][1],m.names[15][2]); 
+    //printf("|%2x|", m.size[15]); 
+    program_len = m.size[bank_id];
+    //printf("%d %x %x %x", program_len, bank_memory[0], bank_memory[1], bank_memory[2]);
+    memcpy(program, bank_memory, program_len);
+    /*uint8_t *read_ptr = (uint8_t*)(XIP_BASE+0x1F8000);
     uint32_t i = 0;
     while(read_ptr<XIP_BASE+0x1FFFFF) {
         program[i++] = *(read_ptr++);
     }
-    program_len = 0x1FFFFF;
+    program_len = 0x1FFFFF;*/
+/*
+    uint8_t *read_ptr = (uint8_t*)(0x001FFFFF+XIP_BASE);
+    while(read_ptr>XIP_BASE) {
+        printf("%c", *read_ptr);
+        read_ptr--;
+    }
+*/
 
     while (1)
     {
