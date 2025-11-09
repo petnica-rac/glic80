@@ -9,6 +9,9 @@
 #include "hardware/sync.h"
 #include <string.h>
 
+extern void clear_display();                                                                     // display.c
+extern void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message); // display.c
+
 void print_splash_screen()
 {
     write_display(0,  0, false, false, "YYMMDDHHMM \x17\x20\x20\x17\x20");
@@ -32,17 +35,22 @@ void print_splash_screen()
     write_display(15, 7, false, false, "TO START ");
 }
 
-void print_loading_screen()
-{
-    clear_display();
-    write_display(7, 0, false, false, "LOADING CODE...");
-}
-
 void print_credits_screen()
 {
     clear_display();
     write_display(0, 0, false, false, "GLIsin");
     write_display(1, 3, false, false, "Caki");
+}
+
+void print_main_screen()
+{
+    
+}
+
+void print_loading_screen()
+{
+    clear_display();
+    write_display(7, 0, false, false, "LOADING CODE...");
 }
 
 uint8_t options_state = 0;

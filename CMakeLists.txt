@@ -44,6 +44,7 @@ add_executable(glic80rp
     menu.c
     bank_selection.c
     bank.c
+    ui.c
 )
 
 
