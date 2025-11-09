@@ -27,8 +27,8 @@ int buffer_len;
 char filename[17];
 
 struct write_to_flash_params {
-    const uint8_t *data; 
-    uint32_t offset; 
+    const uint8_t *data;
+    uint32_t offset;
     size_t len;
 };
 
@@ -80,8 +80,8 @@ struct bank_metadata create_empty_bank_metadata() {
             EMPTY_BANK_STRING,EMPTY_BANK_STRING,
             EMPTY_BANK_STRING,EMPTY_BANK_STRING,
             EMPTY_BANK_STRING,EMPTY_BANK_STRING,
-            EMPTY_BANK_STRING,EMPTY_BANK_STRING}, 
-            {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, 
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING},
+            {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
             0xDEADBEEF
     };
     write_bank_metadata_to_flash(&bm);
@@ -98,6 +98,18 @@ struct bank_metadata read_bank_metadata() {
 
 const uint8_t * get_bank_read_mm(uint32_t bank_physical_address) {
     return (const uint8_t *) XIP_BASE+bank_physical_address;
+}
+
+void delete_bank(int bank) {
+    hard_assert(bank<TOTAL_BANKS);
+    struct bank_metadata bm = read_bank_metadata();
+    bm.size[bank] = 0;
+    memcpy(bm.names[bank], EMPTY_BANK_STRING, sizeof(EMPTY_BANK_STRING));
+    write_bank_metadata_to_flash(&bm);
+}
+
+void delete_all_banks() {
+    for(int i = 0; i<TOTAL_BANKS; i++) delete_bank(i);
 }
 
 void update_bank(int bank, uint8_t * program, size_t program_len) {
@@ -158,6 +170,43 @@ bool run_button()
     return !prev;
 }
 
+button_event_t get_button_event(void)
+{
+    const uint32_t TIMEOUT_MS = 200;
+    static int press_count = 0;
+    static uint32_t start_press_time = 0;
+
+    uint32_t current_time = to_ms_since_boot(get_absolute_time());
+    uint32_t elapsed_time = current_time - start_press_time;
+
+    if (press_count == 1 && elapsed_time > TIMEOUT_MS)
+    {
+        press_count = 0;
+        return BUTTON_SHORT;
+    }
+
+    bool is_released = run_button();
+    if(!is_released)
+    {
+        return BUTTON_NONE;
+    }
+
+    if (press_count == 0)
+    {
+        press_count = 1;
+        start_press_time = current_time;
+        return BUTTON_NONE;
+    }
+
+    if (press_count == 1 && elapsed_time <= TIMEOUT_MS)
+    {
+        press_count = 0;
+        return BUTTON_DOUBLE;
+    }
+
+    return BUTTON_NONE;
+}
+
 // receive gets bin file data over serial. returns 0 if all OK
 // it assumes that serial line is setup.
 //
@@ -216,6 +265,68 @@ void verification_error()
     write_display(row++, 0, false, true, "and retry.");
     while (1)
         ;
+}
+
+void print_loading_screen()
+{
+    clear_display();
+    write_display(7, 0, false, false, "LOADING CODE...");
+}
+
+void print_credits_screen()
+{
+    clear_display();
+    write_display(0, 0, false, false, "GLIsin");
+    write_display(1, 3, false, false, "Caki");
+}
+
+uint8_t options_state = 0;
+
+void print_options_screen()
+{
+    clear_display();
+    write_display(0, 0, (options_state == 0), false, "Save code");
+    write_display(2, 0, (options_state == 1), false, "Delete bank");
+    write_display(4, 0, (options_state == 2), false, "Delete all banks");
+    write_display(15, 0, (options_state == 3), false, "Exit")
+}
+
+void options_next()
+{
+    options_state = (options_state + 1) % 4;
+}
+
+void splash_screen()
+{
+    write_display(0,  0, false, false, "YYMMDDHHMM \x17\x20\x20\x17\x20");
+    write_display(1,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x17\x17\x20\x20");
+    write_display(2,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
+    write_display(3,  0, false, false, "\x17\x17\x17\x17\x20\x17\x20\x20\x20\x17\x20\x17\x17\x17\x17\x20");
+    write_display(4,  0, false, false, "\x17\x20\x20\x20\x20\x17\x20\x20\x20\x17\x20\x17\x20\x20\x17\x20");
+    write_display(5,  0, false, false, "\x17\x20\x17\x17\x20\x17\x20\x20\x20\x17\x20\x17\x20\x20\x20\x20");
+    write_display(6,  0, false, false, "\x17\x20\x20\x17\x20\x17\x20\x20\x20\x17\x20\x17\x20\x20\x17\x20");
+    write_display(7,  0, false, false, "\x17\x17\x17\x17\x20\x17\x17\x17\x20\x17\x20\x17\x17\x17\x17\x20");
+    write_display(8,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
+    write_display(9,  0, false, false, "\x20\x20\x20\x17\x17\x17\x17\x20\x17\x17\x17\x17\x20\x20\x20\x20");
+    write_display(10, 0, false, false, "\x20\x20\x20\x17\x20\x20\x17\x20\x17\x20\x20\x17\x20\x20\x20\x20");
+    write_display(11, 0, false, false, "\x20\x20\x20\x17\x17\x17\x17\x20\x17\x20\x20\x17\x20\x20\x20\x20");
+    write_display(12, 0, false, false, "\x20\x20\x20\x17\x20\x20\x17\x20\x17\x20\x20\x17\x20\x20\x20\x20");
+    write_display(13, 0, false, false, "\x20\x20\x20\x17\x17\x17\x17\x20\x17\x17\x17\x17\x20\x20\x20\x20");
+    write_display(14, 0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
+
+    write_display(15, 0, false, false, "PUSH ");
+    write_display(15, 5, true, false, "X");
+    write_display(15, 7, false, false, "TO START ");
+}
+
+void home_screen()
+{
+    write_display(0, 0, false, false, "HOME SCREEN");
+}
+
+void double_screen()
+{
+    write_display(0, 0, false, false, "DOUBLE PRESSED");
 }
 
 // menu presents a menu
