@@ -56,5 +56,3 @@ void do_receive() {
     on_receive_end();
     return;
 }
-
-

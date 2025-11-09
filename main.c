@@ -169,7 +169,7 @@ int main()
     clear_program();
     splash_screen();
 
-#ifdef DEBUG    
+#ifdef DEV_DEBUG 
     run_simulation();
 #endif
 

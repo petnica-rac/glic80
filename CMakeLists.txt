@@ -15,9 +15,20 @@ if(WIN32)
 else()
     set(USERHOME $ENV{HOME})
 endif()
-set(sdkVersion 2.1.1)
+
+# set sdkVersion to version specified by env var or default to 2.1.1 if not set
+if(DEFINED ENV{PICO_SDK_VERSION})
+    set(sdkVersion $ENV{PICO_SDK_VERSION})
+else()
+    set(sdkVersion 2.1.1)
+endif()
 set(toolchainVersion 14_2_Rel1)
-set(picotoolVersion 2.1.1)
+# same as sdk version unless specified by env var
+if(DEFINED ENV{PICO_TOOL_VERSION})
+    set(picotoolVersion $ENV{PICO_TOOL_VERSION})
+else()
+    set(picotoolVersion ${sdkVersion})
+endif()
 set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
 if (EXISTS ${picoVscode})
     include(${picoVscode})
@@ -48,6 +59,9 @@ add_executable(glic80rp
     input.c
 )
 
+if(DEFINED ENV{DEBUG})
+        target_compile_definitions(glic80rp PRIVATE DEV_DEBUG=1)
+endif()
 
 pico_set_program_name(glic80rp "glic80rp")
 pico_set_program_version(glic80rp "1.0")
