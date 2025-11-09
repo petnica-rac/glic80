@@ -123,17 +123,5 @@ void menu()
 
         write_display(15, 0, false, false, "2025-11-06 23:00");
     }
-    /*
-#ifndef DEBUG
-    if (receive())
-    {
-        write_display(row++, 0, false, true, "Error!");
-        write_display(row++, 0, false, true, "Push RESET");
-        write_display(row++, 0, false, true, "and retry.");
-        while (1)
-            ;
-    }
-    }
-#endif
-*/
+
 }

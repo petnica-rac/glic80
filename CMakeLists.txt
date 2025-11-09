@@ -60,6 +60,9 @@ add_executable(glic80rp
     input.c
 )
 
+if(DEFINED ENV{DEBUG})
+        target_compile_definitions(glic80rp PRIVATE DEV_DEBUG=1)
+endif()
 
 pico_set_program_name(glic80rp "glic80rp")
 pico_set_program_version(glic80rp "1.0")
