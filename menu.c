@@ -151,7 +151,7 @@ void print_options_screen()
     write_display(0, 0, (options_state == 0), false, "Save code");
     write_display(2, 0, (options_state == 1), false, "Delete bank");
     write_display(4, 0, (options_state == 2), false, "Delete all banks");
-    write_display(15, 0, (options_state == 3), false, "Exit")
+    write_display(15, 0, (options_state == 3), false, "Exit");
 }
 
 void options_next()
