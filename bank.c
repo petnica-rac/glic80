@@ -113,7 +113,22 @@ void update_bank(int bank, uint8_t * program, size_t program_len) {
     hard_assert(bank<TOTAL_BANKS);
     struct bank_metadata bm = read_bank_metadata();
     memset(bm.names[bank], ' ', sizeof(bm.names[bank]));
-    uint8_t * name = "<DUMMY>         "; // TODO: parse name here
+    uint8_t name[] = NO_NAME_BANK_STRING; // TODO: parse name here
+    printf("updating bank\n");
+    // program starts with JR, reading it's name
+    // name i
+    if (program[0] == 0x18) {
+        int offset = 2;     // offset for program name in bytes 
+        int i = 0;
+        while (program[i + offset] != 0 && i < 16) {
+            name[i] = program[i + offset];
+            i++;
+        }
+        // pad with spaces if name short 
+        while (i < 16) name[i++] = (uint8_t)' ';
+        printf("finished reading program name\n");
+        printf("read: '%s'\n", name);
+    }
     memcpy(bm.names[bank], name, 16); //magic
     bm.size[bank] = program_len;
     write_bank_metadata_to_flash(&bm);

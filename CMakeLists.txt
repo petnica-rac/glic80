@@ -42,8 +42,10 @@ add_executable(glic80rp
     z80.c
     display.c
     menu.c
+    bank_selection.c
     bank.c
     menu_fsm.c
+    ui.c
 )
 
 

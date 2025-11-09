@@ -130,35 +130,6 @@ void verification_error()
         ;
 }
 
-void print_loading_screen()
-{
-    clear_display();
-    write_display(7, 0, false, false, "LOADING CODE...");
-}
-
-void print_credits_screen()
-{
-    clear_display();
-    write_display(0, 0, false, false, "GLIsin");
-    write_display(1, 3, false, false, "Caki");
-}
-
-uint8_t options_state = 0;
-
-void print_options_screen()
-{
-    clear_display();
-    write_display(0, 0, (options_state == 0), false, "Save code");
-    write_display(2, 0, (options_state == 1), false, "Delete bank");
-    write_display(4, 0, (options_state == 2), false, "Delete all banks");
-    write_display(15, 0, (options_state == 3), false, "Exit");
-}
-
-void options_next()
-{
-    options_state = (options_state + 1) % 4;
-}
-
 void splash_screen()
 {
     write_display(0,  0, false, false, "YYMMDDHHMM \x17\x20\x20\x17\x20");
