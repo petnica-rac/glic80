@@ -1,13 +1,7 @@
 #include <stdio.h>
-
+#include <string.h>
 #include "pico/stdlib.h"
 #include "defs.h"
-
-#include "pico/stdlib.h"
-#include "hardware/flash.h"
-#include "pico/flash.h"
-#include "hardware/sync.h"
-#include <string.h>
 
 
 extern uint8_t program[];
