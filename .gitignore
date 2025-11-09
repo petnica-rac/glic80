@@ -2,3 +2,4 @@ build/**
 !build/.gitkeep
 .vscode/
 a.out
+**/.DS_Store
