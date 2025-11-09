@@ -1,0 +1,132 @@
+#include <stdio.h>
+#include <string.h>
+
+#include "pico/stdlib.h"
+#include "defs.h"
+#include "pico/stdlib.h"
+#include "hardware/flash.h"
+#include "pico/flash.h"
+#include "hardware/sync.h"
+
+
+#define TOTAL_FLASH_SIZE 0x200000
+#define BANK_SIZE 0x8000
+#define TOTAL_BANKS 16
+#define BANK_METADATA_SIZE FLASH_SECTOR_SIZE
+#define EMPTY_BANK_STRING "<Empty>         "
+#define NO_NAME_BANK_STRING "<No name>       "
+
+extern uint8_t program[];                                                                        // z80.c
+extern int program_len;                                                                          // z80.c
+extern int bank_id;                                                                              // main.c
+
+
+int bank_id = 7;
+
+struct write_to_flash_params {
+    const uint8_t *data;
+    uint32_t offset;
+    size_t len;
+};
+
+void __no_inline_not_in_flash_func(_write_to_flash)(void* p) {
+    struct write_to_flash_params* param = (struct write_to_flash_params*)p;
+    uint32_t ints = save_and_disable_interrupts();
+    uint32_t flash_sector_start = FLASH_SECTOR_SIZE * (param->offset/FLASH_SECTOR_SIZE);
+    uint32_t sector_offset = param->offset%FLASH_SECTOR_SIZE;
+    size_t erase_size = FLASH_SECTOR_SIZE * ((sector_offset + param->len)/FLASH_SECTOR_SIZE + ((sector_offset + param->len)%FLASH_SECTOR_SIZE == 0 ? 0 : 1));
+    flash_range_erase(flash_sector_start, erase_size);
+    uint32_t flash_page_start = FLASH_PAGE_SIZE * (param->offset/FLASH_PAGE_SIZE);
+    uint32_t page_offset = param->offset%FLASH_PAGE_SIZE;
+    size_t program_size = FLASH_PAGE_SIZE * ((page_offset + param->len)/FLASH_PAGE_SIZE + ((page_offset + param->len)%FLASH_PAGE_SIZE == 0 ? 0 : 1));
+    uint8_t data[program_size];
+    memset(data, 0xFF, sizeof(data));
+    memcpy(data+page_offset, param->data, param->len);
+    flash_range_program(flash_page_start, data, program_size);
+    restore_interrupts(ints);
+}
+
+void write_to_flash(const void * data, uint32_t address, size_t size) {
+    if(flash_safe_execute_core_init()) {
+        struct write_to_flash_params p = {data, address, size};
+        flash_safe_execute(_write_to_flash, (void*)&p, UINT32_MAX);
+        flash_safe_execute_core_deinit();
+    }
+}
+
+uint32_t get_bank_physical_address(int i) {
+    hard_assert(i<TOTAL_BANKS);
+    return TOTAL_FLASH_SIZE - (i+1)*BANK_SIZE;
+}
+
+inline uint32_t get_bank_metadata_physical_address() {
+    return get_bank_physical_address(TOTAL_BANKS-1)-FLASH_SECTOR_SIZE;
+}
+
+void write_bank_metadata_to_flash(struct bank_metadata * bm) {
+    write_to_flash(bm,get_bank_metadata_physical_address(),sizeof(struct bank_metadata));
+}
+
+struct bank_metadata create_empty_bank_metadata() {
+    struct bank_metadata bm = {
+        {
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING,
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING,
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING,
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING,
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING,
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING,
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING,
+            EMPTY_BANK_STRING,EMPTY_BANK_STRING},
+            {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+            0xDEADBEEF
+    };
+    write_bank_metadata_to_flash(&bm);
+    return bm;
+}
+
+struct bank_metadata read_bank_metadata() {
+    struct bank_metadata * bm = (struct bank_metadata *)(XIP_BASE + get_bank_metadata_physical_address());
+    if(bm->dirty == 0xDEADBEEF) return create_empty_bank_metadata();
+    struct bank_metadata ret;
+    memcpy(&ret, bm, sizeof(ret));
+    return ret;
+}
+
+const uint8_t * get_bank_read_mm(uint32_t bank_physical_address) {
+    return (const uint8_t *) XIP_BASE+bank_physical_address;
+}
+
+void delete_bank(int bank) {
+    hard_assert(bank<TOTAL_BANKS);
+    struct bank_metadata bm = read_bank_metadata();
+    bm.size[bank] = 0;
+    memcpy(bm.names[bank], EMPTY_BANK_STRING, sizeof(EMPTY_BANK_STRING));
+    write_bank_metadata_to_flash(&bm);
+}
+
+void delete_all_banks() {
+    for(int i = 0; i<TOTAL_BANKS; i++) delete_bank(i);
+}
+
+void update_bank(int bank, uint8_t * program, size_t program_len) {
+    hard_assert(bank<TOTAL_BANKS);
+    struct bank_metadata bm = read_bank_metadata();
+    memset(bm.names[bank], ' ', sizeof(bm.names[bank]));
+    uint8_t * name = "<DUMMY>         "; // TODO: parse name here
+    memcpy(bm.names[bank], name, 16); //magic
+    bm.size[bank] = program_len;
+    write_bank_metadata_to_flash(&bm);
+    write_to_flash(program,get_bank_physical_address(bank),program_len);
+    //const uint8_t * al = get_bank_read_mm(get_bank_physical_address(bank));
+    //struct bank_metadata sk = read_bank_metadata();
+    //printf("`bank %d\n`%x %x %x | %c %c %c | %d`\n", bank, al[0], al[1], al[2], sk.names[bank][0], sk.names[bank][1], sk.names[bank][2], sk.size[bank]);
+}
+
+void load_bank(int bank) {
+    hard_assert(bank<TOTAL_BANKS);
+    const uint8_t * bank_memory = get_bank_read_mm(get_bank_physical_address(bank));
+    struct bank_metadata m = read_bank_metadata();
+    program_len = m.size[bank];
+    memcpy(program, bank_memory, program_len);
+}
