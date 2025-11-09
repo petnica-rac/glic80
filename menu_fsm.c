@@ -57,6 +57,7 @@ extern void menu();               // menu.c
 extern void show_bank_selection();      // bank_selection.c
 extern void save_bank_selection();      // bank_selection.c
 extern void bank_selection_next();      // bank_selection.c
+extern void do_receive();         // menu.c
 
 
 void show_splash() {
@@ -164,6 +165,7 @@ void on_double_press() {
 
 void on_receive_start() {
     fsm_dispatch(&f, E_CODE_LOADING);
+    do_receive();
 }
 
 void on_receive_end() {

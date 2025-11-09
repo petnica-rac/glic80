@@ -34,6 +34,13 @@ extern void on_double_press();    // menu_fsm.c
 extern void on_receive_start();   // menu_fsm.c
 extern void on_receive_end();     // menu_fsm.c
 extern bool button_released();         // input.c
+extern void check_receive();      // menu.c
+extern button_event_t poll_button_event(bool check_double_press); // input.c
+extern void on_short_press();
+extern void on_long_press();
+extern void on_double_press();
+extern void splash_screen();
+
 
 extern int bank_id;
 extern menu_state_t menu_state;   // menu.c
@@ -160,35 +167,19 @@ int main()
 
     display_init();
     clear_program();
+    splash_screen();
+
 #ifdef DEBUG    
     run_simulation();
-#else
-    load_bank(bank_id);
-#endif 
+#endif
 
-    while (1)
-    {
-        if (rp_master)
-        {
-            menu();              // if menu returns, it means that we have a program!
-//            sleep_ms(1000);      // wait a bit so the display can be read
-            rp_master = false;   // make note of control release
-            if (write_program()) // send program to z80 and reset_cpu()
-            {
-                verification_error();
-            }
-            printf("Program verified OK!\n");
-            give_display(); // z80 is now in control
-            printf("Switching to z80\n");
-            continue;
-        }
-        if (button_released())
-        {
-            gpio_put(PIN_BUSREQ, 1); // takeover the bus immediately!
-            rp_master = true;        // make a note of control takeover
-            take_display();          // resume control of display
-                                     // get back to loop to display menu
-            printf("Switching to rp\n");
-        }
+    load_bank(bank_id);
+
+    while (1) {
+        check_receive();
+        button_event_t key = poll_button_event(true);
+        if(key == BUTTON_SHORT) on_short_press();
+        else if(key == BUTTON_LONG) on_long_press();
+        else if(key == BUTTON_DOUBLE) on_double_press();
     }
 }

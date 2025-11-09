@@ -11,35 +11,28 @@ extern uint8_t program[];                                                       
 extern int program_len;                                                                          // z80.c
 extern int bank_id;                                                                              // main.c
 extern void update_bank(int bank, uint8_t * program, size_t program_len);                        // bank.c
+extern void on_receive_start();                                                                  // menu_fsm.c
+extern void on_receive_end();                                                                    // menu_fsm.c
+
 
 int buffer_len;
 char filename[17];
+int ch;
 
 // receive gets bin file data over serial. returns 0 if all OK
 // it assumes that serial line is setup.
 //
 //     stty 115200 raw -ixon -echo -echoe -echok -onlcr ignpar -iexten -echoctl -echoke < /dev/ttyACM0
 //
-int receive()
-{
-    int i = 0;
-    int ch;
 
-    printf("receive: program_len %d\n", program_len);
-    //
-    while (1) // wait for the first byte
-    {
-        ch = getchar_timeout_us(10000); // 10 ms
-        if (ch >= 0) // got first char
-        {
-            break;
-        }
-        // timeout
-        if (/*program_len > 0 && */button_released())
-        {
-            return 0;
-        }
-    }
+
+void check_receive() {
+    ch = getchar_timeout_us(10000);
+    if(ch>=0) on_receive_start();
+}
+
+void do_receive() {
+    int i = 0;
     clear_program();
     while (ch >=0)
     {
@@ -60,7 +53,8 @@ int receive()
         printf("%2.2X ", program[i & (TOTAL_RAM_LEN-1)]);
     }
     printf("\n");
-    return 0;
+    on_receive_end();
+    return;
 }
 
 void verification_error()
@@ -129,6 +123,7 @@ void menu()
 
         write_display(15, 0, false, false, "2025-11-06 23:00");
     }
+    /*
 #ifndef DEBUG
     if (receive())
     {
@@ -138,5 +133,7 @@ void menu()
         while (1)
             ;
     }
+    }
 #endif
+*/
 }
