@@ -40,39 +40,49 @@ typedef struct {
 
 extern int write_program();       // z80.c
 extern void give_display();       // display.c
-extern void verification_error(); // menu.c
+extern void verification_error();
 extern void delete_all_banks();   // bank.c
 extern void delete_bank(int bank);// bank.c
 extern uint8_t program[];                                                                        // z80.c
 extern int program_len;                                                                          // z80.c
 extern int bank_id;                                                                              // main.c
 extern void update_bank(int bank, uint8_t * program, size_t program_len);                        // bank.c
-extern void splash_screen();      // menu.c
-extern void take_display();       // display.c
-extern void print_loading_screen();     // menu.c
-extern void print_credits_screen();     // menu.c
-extern void print_options_screen();     // menu.c
-extern void options_next();       // menu.c
-extern void menu();               // menu.c
-extern void show_bank_selection();      // bank_selection.c
-extern void save_bank_selection();      // bank_selection.c
-extern void bank_selection_next();      // bank_selection.c
-extern void do_receive();         // menu.c
+
+extern void take_display();
+extern void do_receive();
+
+// ui.c
+extern void splash_screen();
+extern void main_screen();
+extern void credits_screen();
+extern void loading_screen();
+extern void bank_selection_screen();
+extern void save_bank_selection();
+extern void bank_selection_next();
+extern void options_screen();
+extern void options_next();
 
 
+// ui op
 void show_splash() {
     splash_screen();
 }
 void show_main() {
-    menu();
+    main_screen();
 }
 void show_credits() {
-    print_credits_screen();
+    credits_screen();
 }
 void show_loading() {
-    print_loading_screen();
+    loading_screen();
 }
-//void show_bank_selection();
+void code_loading() {
+    show_loading();
+    do_receive();
+}
+void show_bank_selection() {
+    bank_selection_screen();
+}
 void use_selected_bank() {
     save_bank_selection();
 }
@@ -82,21 +92,21 @@ void bank_selection_done() {
 }
 //void bank_selection_next();
 void show_options() {
-    print_options_screen();
+    options_screen();
 }
 //void options_next();
-void save_code_to_selected_bank() {
+void save_code_to_current_bank() { // TODO: move to bank.c
     update_bank(bank_id, program, program_len);
 }
-void option_save_code_to_selected_bank() {
-    save_code_to_selected_bank();
+void option_save_code_to_current_bank() {
+    save_code_to_current_bank();
     show_main();
 }
-void delete_selected_bank() {
-    delete_bank(0); // TODO: Bokor da implementira lokalno kod sebe na selektovani bank, ne globalni
+void delete_current_bank() { // TODO: move to bank.c
+    delete_bank(bank_id);
 }
-void option_delete_selected_bank() {
-    delete_selected_bank();
+void option_delete_current_bank() {
+    delete_current_bank();
     show_main();
 }
 //void delete_all_banks();
@@ -104,14 +114,14 @@ void option_delete_all_banks() {
     delete_all_banks();
     show_main();
 }
-void z80_control_start() {
+void z80_control_start() { // TODO: move internals to z80.c
     if (write_program()) // send program to z80 and reset_cpu()
     {
         verification_error();
     }
     give_display();
 }
-void z80_control_return() {
+void z80_control_return() { // TODO: move internals to z80.c
     gpio_put(PIN_BUSREQ, 1); // takeover the bus immediately!
     take_display();          // resume control of display, get back to loop to display menu
 }
@@ -120,7 +130,7 @@ static const TransitionTable TBL[] = {
     {S_SPLASH_SCREEN, E_SHORT_PRESS, S_MAIN_SCREEN, show_main},
     {S_SPLASH_SCREEN, E_LONG_PRESS, S_CREDITS_SCREEN, show_credits},
     {S_CREDITS_SCREEN, E_SHORT_PRESS, S_SPLASH_SCREEN, show_splash},
-    {S_MAIN_SCREEN, E_CODE_LOADING, S_LOADING_SCREEN, show_loading},
+    {S_MAIN_SCREEN, E_CODE_LOADING, S_LOADING_SCREEN, code_loading}, // show_loading, do_receive
     {S_LOADING_SCREEN, E_CODE_LOADED, S_MAIN_SCREEN, show_main}, 
     {S_MAIN_SCREEN, E_SHORT_PRESS, S_Z80, z80_control_start},
     {S_Z80, E_SHORT_PRESS, S_MAIN_SCREEN, z80_control_return},
@@ -132,8 +142,8 @@ static const TransitionTable TBL[] = {
     {S_OPTIONS_SCREEN_DELETE_BANK, E_SHORT_PRESS, S_OPTIONS_SCREEN_DELETE_ALL_BANKS, options_next},
     {S_OPTIONS_SCREEN_DELETE_ALL_BANKS, E_SHORT_PRESS, S_OPTIONS_SCREEN_EXIT, options_next},
     {S_OPTIONS_SCREEN_EXIT, E_SHORT_PRESS, S_OPTIONS_SCREEN_CODE_SAVE, options_next},
-    {S_OPTIONS_SCREEN_CODE_SAVE, E_LONG_PRESS, S_MAIN_SCREEN, option_save_code_to_selected_bank}, // save_code_to_selected_bank, show_main
-    {S_OPTIONS_SCREEN_DELETE_BANK, E_LONG_PRESS, S_MAIN_SCREEN, option_delete_selected_bank}, // delete_selected_bank, show_main
+    {S_OPTIONS_SCREEN_CODE_SAVE, E_LONG_PRESS, S_MAIN_SCREEN, option_save_code_to_current_bank}, // save_code_to_current_bank, show_main
+    {S_OPTIONS_SCREEN_DELETE_BANK, E_LONG_PRESS, S_MAIN_SCREEN, option_delete_current_bank}, // delete_current_bank, show_main
     {S_OPTIONS_SCREEN_DELETE_ALL_BANKS, E_LONG_PRESS, S_MAIN_SCREEN, option_delete_all_banks}, // delete_all_banks, show_main
     {S_OPTIONS_SCREEN_EXIT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}
 };
@@ -165,7 +175,6 @@ void on_double_press() {
 
 void on_receive_start() {
     fsm_dispatch(&f, E_CODE_LOADING);
-    do_receive();
 }
 
 void on_receive_end() {
