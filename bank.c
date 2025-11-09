@@ -31,7 +31,7 @@ struct write_to_flash_params {
 
 void __no_inline_not_in_flash_func(_write_to_flash)(void* p) {
     struct write_to_flash_params* param = (struct write_to_flash_params*)p;
-    uint32_t ints = save_and_disable_interrupts();
+    //uint32_t ints = save_and_disable_interrupts();
     uint32_t flash_sector_start = FLASH_SECTOR_SIZE * (param->offset/FLASH_SECTOR_SIZE);
     uint32_t sector_offset = param->offset%FLASH_SECTOR_SIZE;
     size_t erase_size = FLASH_SECTOR_SIZE * ((sector_offset + param->len)/FLASH_SECTOR_SIZE + ((sector_offset + param->len)%FLASH_SECTOR_SIZE == 0 ? 0 : 1));
@@ -43,7 +43,7 @@ void __no_inline_not_in_flash_func(_write_to_flash)(void* p) {
     memset(data, 0xFF, sizeof(data));
     memcpy(data+page_offset, param->data, param->len);
     flash_range_program(flash_page_start, data, program_size);
-    restore_interrupts(ints);
+    //restore_interrupts(ints);
 }
 
 void write_to_flash(const void * data, uint32_t address, size_t size) {
