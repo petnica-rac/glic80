@@ -9,6 +9,9 @@
 
 #include "ckdiv.pio.h"
 
+extern void show_bank_selection(); // bank_selection.c
+extern void save_bank_selection(); // bank_selection.c
+extern void bank_selection_next(); // bank_selection.c
 extern void clear_program();      // z80.c
 extern int write_program();       // z80.c
 extern void verification_error(); // menu.c
@@ -20,13 +23,13 @@ extern void give_display();       // display.c
 extern void take_display();       // display.c
 extern uint8_t program[];         // z80.c
 extern int program_len;           // z80.c
-extern const uint8_t * get_bank_read_mm();          // menu.c
-extern uint32_t get_bank_physical_address(int i);   // menu.c
-extern struct bank_metadata read_bank_metadata();   // menu.c
-extern void load_bank(int bank);                    //menu.c
+extern const uint8_t * get_bank_read_mm();          // bank.c
+extern uint32_t get_bank_physical_address(int i);   // bank.c
+extern struct bank_metadata read_bank_metadata();   // bank.c
+extern void load_bank(int bank);                    // bank.c
 
 
-int bank_id = 7;
+extern int bank_id;
 extern menu_state_t menu_state;   // menu.c
 extern button_event_t get_button_event(void);
 extern void debug();
