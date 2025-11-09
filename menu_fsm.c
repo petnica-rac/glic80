@@ -171,3 +171,34 @@ void on_receive_start() {
 void on_receive_end() {
     fsm_dispatch(&f, E_CODE_LOADED);
 }
+void run_simulation() {
+    // visited has number of states times 3 possible events -  (1 << (state * 3 + event))
+    int visited = 0;
+    int total_states = S_Z80 + 1;
+    while (1) {
+        int state = f.s;
+        // event 0 = short press
+        // event 1 = long press
+        // event 2 = double press
+        for (int event = 0; event < 3; ++event) {
+            int visit_bit = (1 << (state * 3 + event));
+            if ((visited & visit_bit) == 0) {
+                visited |= visit_bit;
+                switch (event) {
+                    case 0:
+                        on_short_press();
+                        sleep_ms(2000);
+                        break;
+                    case 1:
+                        on_long_press();
+                        sleep_ms(2000);
+                        break;
+                    case 2:
+                        on_double_press();
+                        sleep_ms(2000);
+                        break;
+                }
+            }
+        }
+    }
+}
