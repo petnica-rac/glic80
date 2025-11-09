@@ -165,3 +165,21 @@ void on_receive_start() {
 void on_receive_end() {
     fsm_dispatch(&f, E_CODE_LOADED);
 }
+
+void run_simulation() {
+    FSM fsm = { .s = S_SPLASH_SCREEN, .t = TBL, .table_len = (int)(sizeof TBL/sizeof *TBL) };
+
+    int total_states = S_Z80 + 1;
+    while (total_states > 0) {
+        for (int i = 0; i < fsm.table_len; ++i) {
+            if (fsm.t[i].from == fsm.s) {
+                printf("Current State: %d, Event: %d -> Next State: %d\n", fsm.s, fsm.t[i].on, fsm.t[i].to);
+                // do action
+                if (fsm.t[i].action) fsm.t[i].action();
+                fsm.s = fsm.t[i].to;
+                total_states--;
+            }
+        }
+        sleep_ms(1000);
+    }
+}
