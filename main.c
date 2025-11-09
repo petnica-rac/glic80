@@ -160,8 +160,11 @@ int main()
 
     display_init();
     clear_program();
+#ifdef DEBUG    
     run_simulation();
+#else
     load_bank(bank_id);
+#endif 
 
     while (1)
     {

@@ -129,6 +129,7 @@ void menu()
 
         write_display(15, 0, false, false, "2025-11-06 23:00");
     }
+#ifndef DEBUG
     if (receive())
     {
         write_display(row++, 0, false, true, "Error!");
@@ -137,4 +138,5 @@ void menu()
         while (1)
             ;
     }
+#endif
 }
