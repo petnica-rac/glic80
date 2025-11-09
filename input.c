@@ -16,9 +16,19 @@ extern int bank_id;
 extern void on_receive_start();
 extern void on_receive_end();
 extern void clear_program();
-extern void update_bank(int bank, uint8_t * program, size_t program_len); 
+extern void update_bank(int bank, uint8_t * program, size_t program_len);
+extern void on_short_press();
+extern void on_long_press();
+extern void on_double_press();
 
 int ch;
+
+
+typedef enum {
+    NONE = 0,
+    PRESSED,
+    RELEASED
+} button_state_t;
 
 // receive gets bin file data over serial.
 // it assumes that serial line is set up.
@@ -28,7 +38,8 @@ int ch;
 
 void check_receive() {
     ch = getchar_timeout_us(10000);
-    if(ch>=0) on_receive_start();
+    if(ch>=0) return on_receive_start();
+    else return;
 }
 
 void do_receive() {
@@ -53,8 +64,7 @@ void do_receive() {
         printf("%2.2X ", program[i & (TOTAL_RAM_LEN-1)]);
     }
     printf("\n");
-    on_receive_end();
-    return;
+    return on_receive_end();
 }
 
 
@@ -97,7 +107,7 @@ bool button_pressed()
 // detect button events: short press, double press, long press
 // if check_double_press is true, it will detect double presses
 // otherwise, it will only detect short and long presses
-button_event_t poll_button_event(bool check_double_press, uint32_t timeout_ms)
+void check_button(bool check_double_press, uint32_t timeout_ms)
 {
     static uint32_t press_count = 0;
     static button_state_t state = NONE;
@@ -109,12 +119,12 @@ button_event_t poll_button_event(bool check_double_press, uint32_t timeout_ms)
     if (state == NONE)
     {
         if (!button_pressed())
-            return BUTTON_NONE;
+            return; // no button event, return control
 
         state = PRESSED;
         press_count = 0;
         start_time = current_time;
-        return BUTTON_NONE;
+        return; // no button event, return control
     }
 
     if (state == RELEASED && button_pressed())
@@ -122,7 +132,7 @@ button_event_t poll_button_event(bool check_double_press, uint32_t timeout_ms)
         if (check_double_press)
         {
             state = NONE;
-            return BUTTON_DOUBLE;
+            return on_double_press();
         }
     }
 
@@ -132,32 +142,32 @@ button_event_t poll_button_event(bool check_double_press, uint32_t timeout_ms)
         {
             state = RELEASED;
             press_count++;
-            return BUTTON_NONE;
+            return; // no button event, return control
         }
 
         if (elapsed_time < timeout_ms)
         {
             state = NONE;
-            return BUTTON_SHORT;
+            return on_short_press();
         }
         else
         {
             state = NONE;
-            return BUTTON_LONG;
+            return on_long_press();
         }
     }
 
     if (elapsed_time >= timeout_ms)
     {
         state = NONE;
-        return BUTTON_LONG;
+        return on_long_press();
     }
 
-    return BUTTON_NONE;
+    return; // no button event, return control
 }
 
 // detect short and long button presses
-button_event_t poll_button_shortlong(void)
+void poll_button_shortlong(void)
 {
     const uint32_t TIMEOUT_MS = 1000;
 
@@ -174,7 +184,7 @@ button_event_t poll_button_shortlong(void)
             is_pressed = true;
             start_press_time = current_time;
         }
-        return BUTTON_NONE;
+        return; // no button event, return control
     }
 
     if (button_released())
@@ -182,14 +192,14 @@ button_event_t poll_button_shortlong(void)
         is_pressed = false;
         if (elapsed_time < TIMEOUT_MS)
         {
-            return BUTTON_SHORT;
+            return on_short_press();
         }
     }
 
     if (elapsed_time >= TIMEOUT_MS)
     {
-        return BUTTON_LONG;
+        return on_long_press();
     }
 
-    return BUTTON_NONE;
+    return; // no button event, return control
 }

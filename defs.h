@@ -93,16 +93,3 @@ typedef enum {
     DOUBLE,
     MENU_STATES_COUNT
 } menu_state_t;
-
-typedef enum {
-    BUTTON_NONE = 0,
-    BUTTON_SHORT,
-    BUTTON_DOUBLE,
-    BUTTON_LONG
-} button_event_t;
-
-typedef enum {
-    NONE = 0,
-    PRESSED,
-    RELEASED
-} button_state_t;
