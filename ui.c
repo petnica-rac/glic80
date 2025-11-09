@@ -9,7 +9,7 @@
 #include "hardware/sync.h"
 #include <string.h>
 
-void splash_screen()
+void print_splash_screen()
 {
     write_display(0,  0, false, false, "YYMMDDHHMM \x17\x20\x20\x17\x20");
     write_display(1,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x17\x17\x20\x20");
