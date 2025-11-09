@@ -44,7 +44,7 @@ void print_credits_screen()
 
 void print_main_screen()
 {
-    
+
 }
 
 void print_loading_screen()
@@ -55,7 +55,7 @@ void print_loading_screen()
 
 uint8_t options_state = 0;
 
-void print_options_screen()
+void _print_options_screen()
 {
     clear_display();
     write_display(0, 0, (options_state == 0), false, "Save code");
@@ -64,7 +64,14 @@ void print_options_screen()
     write_display(15, 0, (options_state == 3), false, "Exit");
 }
 
+void print_options_screen()
+{
+    options_state = 0;
+    _print_options_screen();
+}
+
 void options_next()
 {
     options_state = (options_state + 1) % 4;
+    _print_options_screen();
 }
