@@ -100,3 +100,9 @@ typedef enum {
     BUTTON_DOUBLE,
     BUTTON_LONG
 } button_event_t;
+
+typedef enum {
+    NONE = 0,
+    PRESSED,
+    RELEASED
+} button_state_t;

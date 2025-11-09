@@ -3,6 +3,7 @@
 #include "pico/stdlib.h"
 #include "defs.h"
 
+extern bool button_released();         // input.c
 extern void clear_display();                                                                     // display.c
 extern void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message); // display.c
 extern void clear_program();                                                                     // z80.c
@@ -13,62 +14,6 @@ extern void update_bank(int bank, uint8_t * program, size_t program_len);       
 
 int buffer_len;
 char filename[17];
-
-// run_button returns true when RUN button is released
-bool run_button()
-{
-    static bool prev;
-    bool button_state;
-
-    // if new button state remains same troughout loop run, the state change is confirmed!
-    for (int cnt = 0; cnt < DEBOUNCE_COUNT; cnt++)
-    {
-        button_state = !(sio_hw->gpio_in & PIN_KEYRUN_MASK);
-        if (prev == button_state)
-        {
-            return false;
-        }
-    }
-    prev = button_state;
-    return !prev;
-}
-
-button_event_t get_button_event(void)
-{
-    const uint32_t TIMEOUT_MS = 200;
-    static int press_count = 0;
-    static uint32_t start_press_time = 0;
-
-    uint32_t current_time = to_ms_since_boot(get_absolute_time());
-    uint32_t elapsed_time = current_time - start_press_time;
-
-    if (press_count == 1 && elapsed_time > TIMEOUT_MS)
-    {
-        press_count = 0;
-        return BUTTON_SHORT;
-    }
-
-    bool is_released = run_button();
-    if(!is_released)
-    {
-        return BUTTON_NONE;
-    }
-
-    if (press_count == 0)
-    {
-        press_count = 1;
-        start_press_time = current_time;
-        return BUTTON_NONE;
-    }
-
-    if (press_count == 1 && elapsed_time <= TIMEOUT_MS)
-    {
-        press_count = 0;
-        return BUTTON_DOUBLE;
-    }
-
-    return BUTTON_NONE;
-}
 
 // receive gets bin file data over serial. returns 0 if all OK
 // it assumes that serial line is setup.
@@ -90,7 +35,7 @@ int receive()
             break;
         }
         // timeout
-        if (/*program_len > 0 && */run_button())
+        if (/*program_len > 0 && */button_released())
         {
             return 0;
         }
@@ -153,14 +98,19 @@ void splash_screen()
     write_display(15, 7, false, false, "TO START ");
 }
 
-void home_screen()
+void short_screen()
 {
-    write_display(0, 0, false, false, "HOME SCREEN");
+    write_display(0, 0, false, false, "SHORT PRESSED");
 }
 
 void double_screen()
 {
     write_display(0, 0, false, false, "DOUBLE PRESSED");
+}
+
+void long_press_screen()
+{
+    write_display(0, 0, false, false, "LONG PRESSED");
 }
 
 // menu presents a menu

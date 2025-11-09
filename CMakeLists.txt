@@ -46,6 +46,7 @@ add_executable(glic80rp
     bank.c
     menu_fsm.c
     ui.c
+    input.c
 )
 
 

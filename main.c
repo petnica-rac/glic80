@@ -18,7 +18,7 @@ extern void verification_error(); // menu.c
 extern void reset_cpu();          // z80.c
 extern void display_init();       // display.c
 extern void menu();               // menu.c
-extern bool run_button();         // menu.c
+extern bool button_released();         // menu.c
 extern void give_display();       // display.c
 extern void take_display();       // display.c
 extern uint8_t program[];         // z80.c
@@ -32,7 +32,7 @@ extern void on_long_press();      // menu_fsm.c
 extern void on_double_press();    // menu_fsm.c
 extern void on_receive_start();   // menu_fsm.c
 extern void on_receive_end();     // menu_fsm.c
-
+extern bool button_released();         // input.c
 
 extern int bank_id;
 extern menu_state_t menu_state;   // menu.c
@@ -178,7 +178,7 @@ int main()
             printf("Switching to z80\n");
             continue;
         }
-        if (run_button())
+        if (button_released())
         {
             gpio_put(PIN_BUSREQ, 1); // takeover the bus immediately!
             rp_master = true;        // make a note of control takeover
