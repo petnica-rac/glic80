@@ -38,17 +38,18 @@ typedef struct {
     int table_len;
 } FSM;
 
-extern int write_program();       // z80.c
-extern void give_display();       // display.c
-extern void verification_error();
-extern void delete_all_banks();   // bank.c
-extern void delete_bank(int bank);// bank.c
-extern uint8_t program[];                                                                        // z80.c
-extern int program_len;                                                                          // z80.c
-extern int bank_id;                                                                              // main.c
-extern void update_bank(int bank, uint8_t * program, size_t program_len);                        // bank.c
+// bank
+extern void update_bank(int bank, uint8_t * program, size_t program_len);
+extern void delete_all_banks();
+extern void delete_bank(int bank);
+extern void save_code_to_current_bank();
+extern void delete_current_bank();
 
-extern void take_display();
+// z80
+extern void give_control();
+extern void take_control();
+
+// input
 extern void do_receive();
 
 // ui.c
@@ -62,8 +63,7 @@ extern void bank_selection_next();
 extern void options_screen();
 extern void options_next();
 
-
-// ui op
+// ui ops
 void show_splash() {
     splash_screen();
 }
@@ -95,15 +95,9 @@ void show_options() {
     options_screen();
 }
 //void options_next();
-void save_code_to_current_bank() { // TODO: move to bank.c
-    update_bank(bank_id, program, program_len);
-}
 void option_save_code_to_current_bank() {
     save_code_to_current_bank();
     show_main();
-}
-void delete_current_bank() { // TODO: move to bank.c
-    delete_bank(bank_id);
 }
 void option_delete_current_bank() {
     delete_current_bank();
@@ -114,16 +108,11 @@ void option_delete_all_banks() {
     delete_all_banks();
     show_main();
 }
-void z80_control_start() { // TODO: move internals to z80.c
-    if (write_program()) // send program to z80 and reset_cpu()
-    {
-        verification_error();
-    }
-    give_display();
+void z80_control_start() {
+    give_control();
 }
-void z80_control_return() { // TODO: move internals to z80.c
-    gpio_put(PIN_BUSREQ, 1); // takeover the bus immediately!
-    take_display();          // resume control of display, get back to loop to display menu
+void z80_control_return() {
+    take_control();
 }
 
 static const TransitionTable TBL[] = {

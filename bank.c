@@ -145,3 +145,11 @@ void load_bank(int bank) {
     program_len = m.size[bank];
     memcpy(program, bank_memory, program_len);
 }
+
+void save_code_to_current_bank() {
+    update_bank(bank_id, program, program_len);
+}
+
+void delete_current_bank() {
+    delete_bank(bank_id);
+}

@@ -12,6 +12,10 @@ extern void shift_register_mode(uint8_t mode);
 extern void next_address();
 extern void send_oled_data(uint8_t byte);
 
+extern void give_display();
+extern void take_display();
+extern void verification_error();
+
 // 32 kB of ram is stored here...
 uint8_t program[TOTAL_RAM_LEN];
 int program_len;
@@ -94,4 +98,17 @@ int write_program()
     shift_register_mode(SHR_MODE_LOAD); // relax shift register
     reset_cpu();
     return 0;
+}
+
+void give_control() {
+    if (write_program()) // send program to z80 and reset_cpu()
+    {
+        verification_error();
+    }
+    give_display();
+}
+
+void take_control() {
+    gpio_put(PIN_BUSREQ, 1); // takeover the bus immediately!
+    take_display();          // resume control of display, get back to loop to display menu
 }
