@@ -54,7 +54,9 @@ extern void print_credits_screen();     // menu.c
 extern void print_options_screen();     // menu.c
 extern void options_next();       // menu.c
 extern void menu();               // menu.c
-
+extern void show_bank_selection();      // bank_selection.c
+extern void save_bank_selection();      // bank_selection.c
+extern void bank_selection_next();      // bank_selection.c
 
 
 void show_splash() {
@@ -69,13 +71,15 @@ void show_credits() {
 void show_loading() {
     print_loading_screen();
 }
-void show_bank_selection();
-void use_selected_bank();
+//void show_bank_selection();
+void use_selected_bank() {
+    save_bank_selection();
+}
 void bank_selection_done() {
     use_selected_bank();
     show_main();
 }
-void bank_selection_next();
+//void bank_selection_next();
 void show_options() {
     print_options_screen();
 }
