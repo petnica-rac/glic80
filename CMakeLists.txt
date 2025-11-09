@@ -52,7 +52,6 @@ add_executable(glic80rp
     font.c
     z80.c
     display.c
-    menu.c
     bank.c
     menu_fsm.c
     ui.c
