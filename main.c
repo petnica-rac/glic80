@@ -35,7 +35,7 @@ extern void on_receive_start();   // menu_fsm.c
 extern void on_receive_end();     // menu_fsm.c
 extern bool button_released();         // input.c
 extern void check_receive();      // menu.c
-extern button_event_t poll_button_event(bool check_double_press); // input.c
+extern void check_button(bool check_double_press, uint32_t timeout_ms);
 extern void on_short_press();
 extern void on_long_press();
 extern void on_double_press();
@@ -43,8 +43,6 @@ extern void splash_screen();
 
 
 extern int bank_id;
-extern menu_state_t menu_state;   // menu.c
-extern button_event_t get_button_event(void);
 extern void debug();
 
 // if true, rp is in control of display.
@@ -177,9 +175,6 @@ int main()
 
     while (1) {
         check_receive();
-        button_event_t key = poll_button_event(true);
-        if(key == BUTTON_SHORT) on_short_press();
-        else if(key == BUTTON_LONG) on_long_press();
-        else if(key == BUTTON_DOUBLE) on_double_press();
+        check_button(true, 990);
     }
 }

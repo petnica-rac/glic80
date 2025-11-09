@@ -86,10 +86,3 @@ struct __attribute__((packed)) bank_metadata {
     uint16_t size[16];
     uint32_t dirty;
 };
-
-typedef enum {
-    SPLASH = 0,
-    HOME,
-    DOUBLE,
-    MENU_STATES_COUNT
-} menu_state_t;
