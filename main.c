@@ -24,6 +24,11 @@ extern const uint8_t * get_bank_read_mm();          // bank.c
 extern uint32_t get_bank_physical_address(int i);   // bank.c
 extern struct bank_metadata read_bank_metadata();   // bank.c
 extern void load_bank(int bank);                    // bank.c
+extern void on_short_press();     // menu_fsm.c
+extern void on_long_press();      // menu_fsm.c
+extern void on_double_press();    // menu_fsm.c
+extern void on_receive_start();   // menu_fsm.c
+extern void on_receive_end();     // menu_fsm.c
 
 
 extern int bank_id;
