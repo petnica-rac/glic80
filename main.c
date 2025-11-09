@@ -9,6 +9,9 @@
 
 #include "ckdiv.pio.h"
 
+extern void show_bank_selection(); // bank_selection.c
+extern void save_bank_selection(); // bank_selection.c
+extern void bank_selection_next(); // bank_selection.c
 extern void clear_program();      // z80.c
 extern int write_program();       // z80.c
 extern void verification_error(); // menu.c
