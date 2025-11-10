@@ -6,6 +6,7 @@
 #include "input.h"
 #include "bank.h"
 #include "ui.h"
+#include "z80.h"
 
 typedef enum {
     S_MAIN_SCREEN, 
@@ -43,9 +44,6 @@ typedef struct {
     int table_len;
 } FSM;
 
-// z80
-extern void give_control();
-extern void take_control();
 
 // ui ops
 void show_splash() {

@@ -1,3 +1,5 @@
+#include "z80.h"
+
 //
 // This file contains functions to load RAM with z80 machine code
 //
@@ -6,20 +8,12 @@
 #include "hardware/pio.h"
 
 #include "defs.h"
-
-extern void vram_reset_counters();
-extern void shift_register_mode(uint8_t mode);
-extern void next_address();
-extern void send_oled_data(uint8_t byte);
-
-extern void give_display();
-extern void take_display();
-extern void verification_error();
+#include "display.h"
+#include "ui.h"
 
 // 32 kB of ram is stored here...
 uint8_t program[TOTAL_RAM_LEN];
 int program_len;
-uint8_t test[13];
 
 void clear_program()
 {
@@ -103,7 +97,7 @@ int write_program()
 void give_control() {
     if (write_program()) // send program to z80 and reset_cpu()
     {
-        verification_error();
+        verification_error(); // TODO: see if this should be removed
     }
     give_display();
 }

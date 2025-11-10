@@ -4,13 +4,13 @@
 #include <string.h>
 #include "defs.h"
 #include "menu_fsm.h"
+#include "z80.h"
+#include "bank.h"
 
 
 extern uint8_t program[];
 extern int program_len;
 extern int bank_id;
-extern void clear_program();
-extern void update_bank(int bank, uint8_t * program, size_t program_len);
 
 int ch;
 

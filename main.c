@@ -4,18 +4,14 @@
 #include "hardware/spi.h"
 #include "hardware/pio.h"
 #include "hardware/clocks.h"
+#include "ckdiv.pio.h"
 
 #include "defs.h"
 #include "input.h"
 #include "bank.h"
 #include "ui.h"
 #include "display.h"
-
-#include "ckdiv.pio.h"
-
-extern void clear_program();      // z80.c
-extern int write_program();       // z80.c
-extern void reset_cpu();          // z80.c
+#include "z80.h"
 
 
 extern int bank_id;

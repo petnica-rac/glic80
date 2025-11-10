@@ -10,3 +10,8 @@ void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *
 void clear_display();
 
 void display_init();
+
+void vram_reset_counters();
+void shift_register_mode(uint8_t mode);
+void next_address();
+void send_oled_data(uint8_t byte);
