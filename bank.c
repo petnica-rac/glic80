@@ -23,6 +23,8 @@ extern int program_len;                                                         
 
 
 int bank_id = 7;
+int get_bank_id() {return bank_id;}
+void set_bank_id(int id) {bank_id=id;}
 
 struct write_to_flash_params {
     const uint8_t *data;

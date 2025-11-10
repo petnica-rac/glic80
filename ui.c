@@ -8,7 +8,6 @@
 #include "display.h"
 
 extern int program_len;
-extern int bank_id;
 
 uint8_t options_state = 0;
 int selected_bank = 0;
@@ -131,12 +130,12 @@ void _bank_selection_screen() {
 
 // displays bank selection menu
 void bank_selection_screen() {
-    selected_bank = bank_id;
+    selected_bank = get_bank_id();
     _bank_selection_screen();
 }
 
 void save_bank_selection() {
-    bank_id = selected_bank;
+    set_bank_id(selected_bank);
 }
 
 void bank_selection_next() {

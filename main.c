@@ -14,7 +14,6 @@
 #include "z80.h"
 
 
-extern int bank_id;
 
 // set_pin configures pin to SIO, output;
 void set_pin(int pin, bool val)
@@ -137,7 +136,7 @@ int main()
     run_simulation();
 #endif
 
-    load_bank(bank_id);
+    load_bank(get_bank_id());
 
     while (1) {
         check_receive();

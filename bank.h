@@ -19,3 +19,6 @@ void save_code_to_current_bank();
 void delete_bank(int bank);
 void delete_current_bank();
 void delete_all_banks();
+
+int get_bank_id();
+void set_bank_id(int bank_id);

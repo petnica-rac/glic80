@@ -10,7 +10,6 @@
 
 extern uint8_t program[];
 extern int program_len;
-extern int bank_id;
 
 int ch;
 
@@ -43,7 +42,7 @@ void do_receive() {
     }
     program_len = i;
 
-    update_bank(bank_id, program, program_len);
+    update_bank(get_bank_id(), program, program_len);
 
     printf("Got program");
     for (int i = 0; i < program_len; i++)
