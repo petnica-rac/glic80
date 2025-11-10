@@ -1,7 +1,6 @@
 #pragma once
 
 
-void clear_program();
 void reset_cpu();
 int write_program();
 

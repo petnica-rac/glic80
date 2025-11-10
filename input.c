@@ -9,7 +9,6 @@
 
 
 extern uint8_t program[];
-extern int program_len;
 
 int ch;
 
@@ -40,12 +39,12 @@ void do_receive() {
         program[i++ & (TOTAL_RAM_LEN-1)] = ch;
         ch = getchar_timeout_us(1000000); // 1000 ms
     }
-    program_len = i;
+    set_program_length(i);
 
-    update_bank(get_bank_id(), program, program_len);
+    update_bank(get_bank_id(), program, get_program_length());
 
     printf("Got program");
-    for (int i = 0; i < program_len; i++)
+    for (int i = 0; i < get_program_length(); i++)
     {
         if (!(i & 0x0f))
         {

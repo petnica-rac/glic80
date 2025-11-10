@@ -13,16 +13,6 @@
 
 // 32 kB of ram is stored here...
 uint8_t program[TOTAL_RAM_LEN];
-int program_len;
-
-void clear_program()
-{
-    for (int i = 0; i < TOTAL_RAM_LEN; i++)
-    {
-        program[i] = 0x00;
-    }
-    program_len = 0;
-}
 
 // reset cpu resets z80 for 100 ms
 void reset_cpu()

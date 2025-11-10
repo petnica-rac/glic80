@@ -19,12 +19,14 @@
 #define BANK_NAME_MAX_LEN 16
 
 extern uint8_t program[];                                                                        // z80.c
-extern int program_len;                                                                          // z80.c
-
 
 int bank_id = 7;
 int get_bank_id() {return bank_id;}
 void set_bank_id(int id) {bank_id=id;}
+
+int program_len;
+int get_program_length() {return program_len;}
+void set_program_length(int length) {program_len = length;}
 
 struct write_to_flash_params {
     const uint8_t *data;
@@ -155,4 +157,13 @@ void save_code_to_current_bank() {
 
 void delete_current_bank() {
     delete_bank(bank_id);
+}
+
+void clear_program()
+{
+    for (int i = 0; i < TOTAL_RAM_LEN; i++)
+    {
+        program[i] = 0x00;
+    }
+    program_len = 0;
 }

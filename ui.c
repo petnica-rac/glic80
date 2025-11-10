@@ -7,8 +7,6 @@
 #include "bank.h"
 #include "display.h"
 
-extern int program_len;
-
 uint8_t options_state = 0;
 int selected_bank = 0;
 
@@ -67,10 +65,10 @@ void credits_screen()
 void main_screen()
 {
     uint8_t row = 0;
-    printf("Entering menu...%d\n", program_len);
+    printf("Entering menu...%d\n", get_program_length());
     clear_display();
     write_display(row++, 0, false, false, "WAITING CODE...");
-    if (program_len > 0)
+    if (get_program_length() > 0)
     {
         row++;
         write_display(row, 0, false, true, "PUSH");

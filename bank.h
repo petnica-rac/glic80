@@ -20,5 +20,9 @@ void delete_bank(int bank);
 void delete_current_bank();
 void delete_all_banks();
 
+void clear_program();
+
 int get_bank_id();
 void set_bank_id(int bank_id);
+int get_program_length();
+void set_program_length(int length);
