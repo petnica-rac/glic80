@@ -26,3 +26,5 @@ int get_bank_id();
 void set_bank_id(int bank_id);
 int get_program_length();
 void set_program_length(int length);
+uint8_t get_program_byte(size_t index);
+void set_program_byte(size_t index, uint8_t data);

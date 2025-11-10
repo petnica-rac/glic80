@@ -18,8 +18,6 @@
 #define NO_NAME_BANK_STRING "<No name>       "
 #define BANK_NAME_MAX_LEN 16
 
-extern uint8_t program[];                                                                        // z80.c
-
 int bank_id = 7;
 int get_bank_id() {return bank_id;}
 void set_bank_id(int id) {bank_id=id;}
@@ -27,6 +25,11 @@ void set_bank_id(int id) {bank_id=id;}
 int program_len;
 int get_program_length() {return program_len;}
 void set_program_length(int length) {program_len = length;}
+
+// 32 kB of ram is stored here...
+uint8_t program[TOTAL_RAM_LEN];
+uint8_t get_program_byte(size_t index) {return program[index];}
+void set_program_byte(size_t index, uint8_t data) {program[index]=data;}
 
 struct write_to_flash_params {
     const uint8_t *data;

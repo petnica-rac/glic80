@@ -10,9 +10,7 @@
 #include "defs.h"
 #include "display.h"
 #include "ui.h"
-
-// 32 kB of ram is stored here...
-uint8_t program[TOTAL_RAM_LEN];
+#include "bank.h"
 
 // reset cpu resets z80 for 100 ms
 void reset_cpu()
@@ -61,7 +59,8 @@ int write_program()
     sleep_us(10);                // dummy sleep...
     for (int pc = PROGRAM_RAM_START; pc < TOTAL_RAM_LEN; pc++)
     {
-        write_byte(&program[pc]);
+        uint8_t byte = get_program_byte(pc);
+        write_byte(&byte);
         next_address();
     }
     shift_register_mode(SHR_MODE_LOAD); // relax shift register
@@ -74,7 +73,7 @@ int write_program()
     {
         uint8_t byte;
         read_byte(&byte);
-        if (byte != program[pc]) {
+        if (byte != get_program_byte(pc)) {
             return 1;
         }
         next_address();

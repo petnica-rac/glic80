@@ -7,11 +7,7 @@
 #include "z80.h"
 #include "bank.h"
 
-
-extern uint8_t program[];
-
 int ch;
-
 
 typedef enum {
     NONE = 0,
@@ -36,7 +32,7 @@ void do_receive() {
     clear_program();
     while (ch >=0)
     {
-        program[i++ & (TOTAL_RAM_LEN-1)] = ch;
+        set_program_byte(i++ & (TOTAL_RAM_LEN-1), ch);
         ch = getchar_timeout_us(1000000); // 1000 ms
     }
     set_program_length(i);
@@ -50,7 +46,7 @@ void do_receive() {
         {
             printf("\n");
         }
-        printf("%2.2X ", program[i & (TOTAL_RAM_LEN-1)]);
+        printf("%2.2X ", get_program_byte(i & (TOTAL_RAM_LEN-1)));
     }
     printf("\n");
     return on_receive_end();
