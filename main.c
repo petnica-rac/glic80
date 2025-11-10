@@ -9,15 +9,13 @@
 #include "input.h"
 #include "bank.h"
 #include "ui.h"
+#include "display.h"
 
 #include "ckdiv.pio.h"
 
 extern void clear_program();      // z80.c
 extern int write_program();       // z80.c
 extern void reset_cpu();          // z80.c
-extern void display_init();       // display.c
-extern void give_display();       // display.c
-extern void take_display();       // display.c
 
 
 extern int bank_id;

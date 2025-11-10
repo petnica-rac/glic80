@@ -5,9 +5,8 @@
 #include "pico/stdlib.h"
 #include "defs.h"
 #include "bank.h"
+#include "display.h"
 
-extern void clear_display();
-extern void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message);
 extern int program_len;
 extern int bank_id;
 
