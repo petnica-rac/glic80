@@ -1,19 +1,16 @@
+#include "input.h"
+
 #include <stdio.h>
 #include <string.h>
-#include "pico/stdlib.h"
 #include "defs.h"
+#include "menu_fsm.h"
 
 
 extern uint8_t program[];
 extern int program_len;
 extern int bank_id;
-extern void on_receive_start();
-extern void on_receive_end();
 extern void clear_program();
 extern void update_bank(int bank, uint8_t * program, size_t program_len);
-extern void on_short_press();
-extern void on_long_press();
-extern void on_double_press();
 
 int ch;
 

@@ -1,0 +1,34 @@
+#pragma once
+
+
+
+//--------------------------------------------------------
+// DEBUG
+
+void short_screen();
+
+void double_screen();
+
+void long_press_screen();
+
+//---------------------------------------------------------
+
+void splash_screen();
+
+void credits_screen();
+
+void main_screen();
+
+void loading_screen();
+
+void options_screen();
+
+void options_next();
+
+void verification_error();
+
+void bank_selection_screen();
+
+void save_bank_selection();
+
+void bank_selection_next();

@@ -1,13 +1,15 @@
+#include "ui.h"
+
 #include <stdio.h>
 #include <string.h>
 #include "pico/stdlib.h"
 #include "defs.h"
+#include "bank.h"
 
 extern void clear_display();
 extern void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message);
 extern int program_len;
 extern int bank_id;
-extern struct bank_metadata read_bank_metadata();
 
 uint8_t options_state = 0;
 int selected_bank = 0;

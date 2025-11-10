@@ -1,6 +1,11 @@
+#include "menu_fsm.h"
+
 #include <stdio.h>
 #include <defs.h>
 #include "pico/stdlib.h"
+#include "input.h"
+#include "bank.h"
+#include "ui.h"
 
 typedef enum {
     S_MAIN_SCREEN, 
@@ -38,30 +43,9 @@ typedef struct {
     int table_len;
 } FSM;
 
-// bank
-extern void update_bank(int bank, uint8_t * program, size_t program_len);
-extern void delete_all_banks();
-extern void delete_bank(int bank);
-extern void save_code_to_current_bank();
-extern void delete_current_bank();
-
 // z80
 extern void give_control();
 extern void take_control();
-
-// input
-extern void do_receive();
-
-// ui.c
-extern void splash_screen();
-extern void main_screen();
-extern void credits_screen();
-extern void loading_screen();
-extern void bank_selection_screen();
-extern void save_bank_selection();
-extern void bank_selection_next();
-extern void options_screen();
-extern void options_next();
 
 // ui ops
 void show_splash() {
@@ -169,6 +153,8 @@ void on_receive_start() {
 void on_receive_end() {
     fsm_dispatch(&f, E_CODE_LOADED);
 }
+
+
 void run_simulation() {
     // visited has number of states times 3 possible events -  (1 << (state * 3 + event))
     int visited = 0;

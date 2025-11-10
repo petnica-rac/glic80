@@ -80,9 +80,3 @@
 
     Kako da iskoristimo LED na RP? Crveno za wait for data, zeleno za z80?
 */
-
-struct __attribute__((packed)) bank_metadata {
-    char names[16][16];
-    uint16_t size[16];
-    uint32_t dirty;
-};

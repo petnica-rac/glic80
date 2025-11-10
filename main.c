@@ -6,48 +6,21 @@
 #include "hardware/clocks.h"
 
 #include "defs.h"
+#include "input.h"
+#include "bank.h"
+#include "ui.h"
 
 #include "ckdiv.pio.h"
 
-extern void show_bank_selection(); // bank_selection.c
-extern void save_bank_selection(); // bank_selection.c
-extern void bank_selection_next(); // bank_selection.c
 extern void clear_program();      // z80.c
 extern int write_program();       // z80.c
-extern void verification_error(); // menu.c
 extern void reset_cpu();          // z80.c
 extern void display_init();       // display.c
-extern void menu();               // menu.c
-extern bool button_released();         // menu.c
 extern void give_display();       // display.c
 extern void take_display();       // display.c
-extern uint8_t program[];         // z80.c
-extern int program_len;           // z80.c
-extern const uint8_t * get_bank_read_mm();          // bank.c
-extern uint32_t get_bank_physical_address(int i);   // bank.c
-extern struct bank_metadata read_bank_metadata();   // bank.c
-extern void load_bank(int bank);                    // bank.c
-extern void run_simulation();       // menu_fsm.c
-extern void on_short_press();     // menu_fsm.c
-extern void on_long_press();      // menu_fsm.c
-extern void on_double_press();    // menu_fsm.c
-extern void on_receive_start();   // menu_fsm.c
-extern void on_receive_end();     // menu_fsm.c
-extern bool button_released();         // input.c
-extern void check_receive();      // menu.c
-extern void check_button(bool check_double_press, uint32_t timeout_ms);
-extern void on_short_press();
-extern void on_long_press();
-extern void on_double_press();
-extern void splash_screen();
 
 
 extern int bank_id;
-extern void debug();
-
-// if true, rp is in control of display.
-// if false, z80 is in control of display.
-bool rp_master;
 
 // set_pin configures pin to SIO, output;
 void set_pin(int pin, bool val)
@@ -150,7 +123,6 @@ void init_pins()
 int main()
 {
     uint32_t counter = 0;
-    rp_master = true;
 
     //
 

@@ -1,7 +1,8 @@
+#include "bank.h"
+
 #include <stdio.h>
 #include <string.h>
 
-#include "pico/stdlib.h"
 #include "defs.h"
 #include "pico/stdlib.h"
 #include "hardware/flash.h"
@@ -15,10 +16,10 @@
 #define BANK_METADATA_SIZE FLASH_SECTOR_SIZE
 #define EMPTY_BANK_STRING "<Empty>         "
 #define NO_NAME_BANK_STRING "<No name>       "
+#define BANK_NAME_MAX_LEN 16
 
 extern uint8_t program[];                                                                        // z80.c
 extern int program_len;                                                                          // z80.c
-extern int bank_id;                                                                              // main.c
 
 
 int bank_id = 7;
