@@ -117,7 +117,7 @@ void delete_all_banks() {
     for(int i = 0; i<TOTAL_BANKS; i++) delete_bank(i);
 }
 
-void update_bank(int bank, uint8_t * program, size_t program_len) {
+void update_bank(int bank) {
     hard_assert(bank<TOTAL_BANKS);
     struct bank_metadata bm = read_bank_metadata();
     memset(bm.names[bank], ' ', sizeof(bm.names[bank]));
@@ -155,7 +155,7 @@ void load_bank(int bank) {
 }
 
 void save_code_to_current_bank() {
-    update_bank(bank_id, program, program_len);
+    update_bank(bank_id);
 }
 
 void delete_current_bank() {

@@ -13,7 +13,7 @@ struct bank_metadata read_bank_metadata();
 
 void load_bank(int bank);
 
-void update_bank(int bank, uint8_t * program, size_t program_len);
+void update_bank(int bank);
 void save_code_to_current_bank();
 
 void delete_bank(int bank);
