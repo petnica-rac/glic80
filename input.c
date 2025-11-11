@@ -6,14 +6,11 @@
 #include "menu_fsm.h"
 #include "z80.h"
 #include "bank.h"
+#include "pico/stdlib.h"
+//#include "ui.h"
 
 int ch;
 
-typedef enum {
-    NONE = 0,
-    PRESSED,
-    RELEASED
-} button_state_t;
 
 // receive gets bin file data over serial.
 // it assumes that serial line is set up.
@@ -53,138 +50,81 @@ void do_receive() {
 }
 
 
-bool button_released()
-{
-    static bool prev;
-    bool button_state;
+//#define BUTTON_PIN 15
+#define DEBOUNCE_US   30000     // 30 ms
+#define LONG_PRESS_US 700000    // 700 ms
+#define DOUBLE_GAP_US 400000    // 400 ms between presses
 
-    // if new button state remains same troughout loop run, the state change is confirmed!
-    for (int cnt = 0; cnt < DEBOUNCE_COUNT; cnt++)
-    {
-        button_state = !(sio_hw->gpio_in & PIN_KEYRUN_MASK);
-        if (prev == button_state)
-        {
-            return false;
+typedef enum {
+    BTN_NONE,
+    BTN_SHORT,
+    BTN_LONG,
+    BTN_DOUBLE
+} button_event_t;
+
+typedef struct {
+    bool last_state;
+    bool pressed;
+    uint64_t last_change;
+    uint64_t press_time;
+    uint64_t last_release;
+    bool waiting_double;
+} button_t;
+
+static button_t btn = {0};
+
+button_event_t button_update() {
+    bool state = !(sio_hw->gpio_in & PIN_KEYRUN_MASK);  // active low
+    uint64_t now = time_us_64();
+    button_event_t event = BTN_NONE;
+
+    // Debounce
+    if (state != btn.last_state) {
+        btn.last_change = now;
+        btn.last_state = state;
+    }
+
+    if ((now - btn.last_change) > DEBOUNCE_US) {
+        if (state && !btn.pressed) {
+            // Button just pressed
+            btn.pressed = true;
+            btn.press_time = now;
+        } else if (!state && btn.pressed) {
+            // Button just released
+            btn.pressed = false;
+            uint64_t press_duration = now - btn.press_time;
+
+            if (press_duration >= LONG_PRESS_US) {
+                event = BTN_LONG;
+                btn.waiting_double = false;
+            } else {
+                // Candidate for short or double
+                if (btn.waiting_double && (now - btn.last_release < DOUBLE_GAP_US)) {
+                    event = BTN_DOUBLE;
+                    btn.waiting_double = false;
+                } else {
+                    btn.waiting_double = true;
+                    btn.last_release = now;
+                }
+            }
         }
     }
-    prev = button_state;
-    return !prev;
+
+    // Timeout waiting for a second press → short press confirmed
+    if (btn.waiting_double && (now - btn.last_release >= DOUBLE_GAP_US)) {
+        event = BTN_SHORT;
+        btn.waiting_double = false;
+    }
+
+    return event;
 }
 
-bool button_pressed()
-{
-    static bool prev;
-    bool button_state;
-
-    // if new button state remains same troughout loop run, the state change is confirmed!
-    for (int cnt = 0; cnt < DEBOUNCE_COUNT; cnt++)
-    {
-        button_state = !(sio_hw->gpio_in & PIN_KEYRUN_MASK);
-        if (prev == button_state)
-        {
-            return false;
-        }
+void check_button() {
+    button_event_t ev = button_update();
+    switch (ev) {
+        case BTN_SHORT:  on_short_press(); /*printf("Short press\n"); short_screen();*/    break;
+        case BTN_LONG:   on_long_press(); /*printf("Long press\n"); long_press_screen();*/ break;
+        case BTN_DOUBLE: on_double_press(); /*printf("Double press\n"); double_screen();*/ break;
+        default: break;
     }
-    prev = button_state;
-    return prev;
-}
-
-// detect button events: short press, double press, long press
-// if check_double_press is true, it will detect double presses
-// otherwise, it will only detect short and long presses
-void check_button(bool check_double_press, uint32_t timeout_ms)
-{
-    static uint32_t press_count = 0;
-    static button_state_t state = NONE;
-    static uint32_t start_time = 0;
-
-    uint32_t current_time = to_ms_since_boot(get_absolute_time());
-    uint32_t elapsed_time = current_time - start_time;
-
-    if (state == NONE)
-    {
-        if (!button_pressed())
-            return; // no button event, return control
-
-        state = PRESSED;
-        press_count = 0;
-        start_time = current_time;
-        return; // no button event, return control
-    }
-
-    if (state == RELEASED && button_pressed())
-    {
-        if (check_double_press)
-        {
-            state = NONE;
-            return on_double_press();
-        }
-    }
-
-    if (state == PRESSED && button_released())
-    {
-        if(check_double_press)
-        {
-            state = RELEASED;
-            press_count++;
-            return; // no button event, return control
-        }
-
-        if (elapsed_time < timeout_ms)
-        {
-            state = NONE;
-            return on_short_press();
-        }
-        else
-        {
-            state = NONE;
-            return on_long_press();
-        }
-    }
-
-    if (elapsed_time >= timeout_ms)
-    {
-        state = NONE;
-        return on_long_press();
-    }
-
-    return; // no button event, return control
-}
-
-// detect short and long button presses
-void poll_button_shortlong(void)
-{
-    const uint32_t TIMEOUT_MS = 1000;
-
-    static bool is_pressed = false;
-    static uint32_t start_press_time = 0;
-
-    uint32_t current_time = to_ms_since_boot(get_absolute_time());
-    uint32_t elapsed_time = current_time - start_press_time;
-
-    if (!is_pressed)
-    {
-        if (button_pressed())
-        {
-            is_pressed = true;
-            start_press_time = current_time;
-        }
-        return; // no button event, return control
-    }
-
-    if (button_released())
-    {
-        is_pressed = false;
-        if (elapsed_time < TIMEOUT_MS)
-        {
-            return on_short_press();
-        }
-    }
-
-    if (elapsed_time >= TIMEOUT_MS)
-    {
-        return on_long_press();
-    }
-
-    return; // no button event, return control
 }

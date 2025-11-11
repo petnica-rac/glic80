@@ -140,6 +140,6 @@ int main()
 
     while (1) {
         check_receive();
-        check_button(true, 990);
+        check_button();
     }
 }
