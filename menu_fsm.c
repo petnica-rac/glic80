@@ -124,8 +124,9 @@ FSM f = { .s = S_SPLASH_SCREEN, .t = TBL, .table_len = (int)(sizeof TBL/sizeof *
 static void fsm_dispatch(FSM *f, Event e) {
     for (int i = 0; i < f->table_len; ++i) {
         if (f->t[i].from == f->s && f->t[i].on == e) {
-            if (f->t[i].action) f->t[i].action();
+            Action fun = f->t[i].action;
             f->s = f->t[i].to;
+            if (fun) fun();
             return;
         }
     }
