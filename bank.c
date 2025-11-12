@@ -17,8 +17,9 @@
 #define EMPTY_BANK_STRING "<Empty>         "
 #define NO_NAME_BANK_STRING "<No name>       "
 #define BANK_NAME_MAX_LEN 16
+#define BANK_METADATA_VALIDITY_FLAG 0xDEAD0001
 
-int bank_id = 7;
+int bank_id = 0;
 int get_bank_id() {return bank_id;}
 void set_bank_id(int id) {bank_id=id;}
 
@@ -87,7 +88,7 @@ struct bank_metadata create_empty_bank_metadata() {
             EMPTY_BANK_STRING,EMPTY_BANK_STRING,
             EMPTY_BANK_STRING,EMPTY_BANK_STRING},
             {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-            0xDEADBEEF
+            BANK_METADATA_VALIDITY_FLAG
     };
     write_bank_metadata_to_flash(&bm);
     return bm;
@@ -95,7 +96,7 @@ struct bank_metadata create_empty_bank_metadata() {
 
 struct bank_metadata read_bank_metadata() {
     struct bank_metadata * bm = (struct bank_metadata *)(XIP_BASE + get_bank_metadata_physical_address());
-    if(bm->dirty == 0xDEADBEEF) return create_empty_bank_metadata();
+    if(bm->dirty != BANK_METADATA_VALIDITY_FLAG) return create_empty_bank_metadata();
     struct bank_metadata ret;
     memcpy(&ret, bm, sizeof(ret));
     return ret;
@@ -109,7 +110,7 @@ void delete_bank(int bank) {
     hard_assert(bank<TOTAL_BANKS);
     struct bank_metadata bm = read_bank_metadata();
     bm.size[bank] = 0;
-    memcpy(bm.names[bank], EMPTY_BANK_STRING, sizeof(EMPTY_BANK_STRING));
+    memcpy(bm.names[bank], EMPTY_BANK_STRING, BANK_NAME_MAX_LEN);
     write_bank_metadata_to_flash(&bm);
 }
 
@@ -120,24 +121,24 @@ void delete_all_banks() {
 void update_bank(int bank) {
     hard_assert(bank<TOTAL_BANKS);
     struct bank_metadata bm = read_bank_metadata();
-    memset(bm.names[bank], ' ', sizeof(bm.names[bank]));
-    uint8_t name[] = NO_NAME_BANK_STRING; // TODO: parse name here
+    memset(bm.names[bank], ' ', BANK_NAME_MAX_LEN);
+    uint8_t name[] = NO_NAME_BANK_STRING;
     printf("updating bank\n");
     // program starts with JR, reading it's name
     // name i
     if (program[0] == 0x18) {
         int offset = 2;     // offset for program name in bytes 
         int i = 0;
-        while (program[i + offset] != 0 && i < 16) {
+        while (program[i + offset] != 0 && i < BANK_NAME_MAX_LEN) { // TODO: string does not have null terminator, read jump relative address to figure out how many bytes there are
             name[i] = program[i + offset];
             i++;
         }
         // pad with spaces if name short 
-        while (i < 16) name[i++] = (uint8_t)' ';
+        while (i < BANK_NAME_MAX_LEN) name[i++] = (uint8_t)' ';
         printf("finished reading program name\n");
         printf("read: '%s'\n", name);
     }
-    memcpy(bm.names[bank], name, 16); //magic
+    memcpy(bm.names[bank], name, BANK_NAME_MAX_LEN);
     bm.size[bank] = program_len;
     write_bank_metadata_to_flash(&bm);
     write_to_flash(program,get_bank_physical_address(bank),program_len);
