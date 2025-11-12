@@ -15,7 +15,7 @@
 #define BANK_METADATA_SIZE FLASH_SECTOR_SIZE
 #define EMPTY_BANK_STRING "<Empty>         "
 #define NO_NAME_BANK_STRING "<No name>       "
-#define BANK_METADATA_VALIDITY_FLAG 0xDEAD0001
+#define BANK_METADATA_VALIDITY_FLAG 0xEFBEADDEDECAFBAEULL
 
 int bank_id = 0;
 int get_bank_id() {return bank_id;}
