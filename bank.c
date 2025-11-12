@@ -7,7 +7,8 @@
 #include "pico/stdlib.h"
 #include "hardware/flash.h"
 #include "pico/flash.h"
-#include "hardware/sync.h"
+
+#include "display.h"
 
 
 #define TOTAL_FLASH_SIZE 0x200000
@@ -36,12 +37,12 @@ struct write_to_flash_params {
     size_t len;
 };
 
-void __no_inline_not_in_flash_func(_write_to_flash)(void* p) {
+void _write_to_flash(void* p) {
     struct write_to_flash_params* param = (struct write_to_flash_params*)p;
-    //uint32_t ints = save_and_disable_interrupts();
     uint32_t flash_sector_start = FLASH_SECTOR_SIZE * (param->offset/FLASH_SECTOR_SIZE);
     uint32_t sector_offset = param->offset%FLASH_SECTOR_SIZE;
     size_t erase_size = FLASH_SECTOR_SIZE * ((sector_offset + param->len)/FLASH_SECTOR_SIZE + ((sector_offset + param->len)%FLASH_SECTOR_SIZE == 0 ? 0 : 1));
+    printf("_write_to_flash: erase flash from 0x%08x size %u\n", flash_sector_start, (unsigned)erase_size);
     flash_range_erase(flash_sector_start, erase_size);
     uint32_t flash_page_start = FLASH_PAGE_SIZE * (param->offset/FLASH_PAGE_SIZE);
     uint32_t page_offset = param->offset%FLASH_PAGE_SIZE;
@@ -49,16 +50,17 @@ void __no_inline_not_in_flash_func(_write_to_flash)(void* p) {
     uint8_t data[program_size];
     memset(data, 0xFF, sizeof(data));
     memcpy(data+page_offset, param->data, param->len);
+    //sleep_ms(1);
+    printf("_write_to_flash: programming flash at 0x%08x size %u\n", flash_page_start, (unsigned)program_size);
     flash_range_program(flash_page_start, data, program_size);
-    //restore_interrupts(ints);
 }
 
 void write_to_flash(const void * data, uint32_t address, size_t size) {
-    if(flash_safe_execute_core_init()) {
-        struct write_to_flash_params p = {data, address, size};
-        flash_safe_execute(_write_to_flash, (void*)&p, UINT32_MAX);
-        flash_safe_execute_core_deinit();
-    }
+    struct write_to_flash_params p = {data, address, size};
+    timer_pause_z80_display_irq(); // strictly speaking, this is not necessary as the timer is not running at the time of writing to a bank
+    int rc = flash_safe_execute(_write_to_flash, (void*)&p, UINT32_MAX);
+    timer_resume_z80_display_irq(); // strictly speaking, this is not necessary as the timer is not running at the time of writing to a bank
+    printf("flash_safe_execute returned with %d\n", rc);
 }
 
 uint32_t get_bank_physical_address(int i) {
@@ -88,7 +90,9 @@ struct bank_metadata create_empty_bank_metadata() {
             {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
             BANK_METADATA_VALIDITY_FLAG
     };
+    printf("creating empty bank metadata\n");
     write_bank_metadata_to_flash(&bm);
+    printf("empty bank metadata created\n");
     return bm;
 }
 
@@ -138,8 +142,11 @@ void update_bank(int bank) {
     }
     memcpy(bm.names[bank], name, BANK_NAME_MAX_LEN);
     bm.size[bank] = program_len;
+    printf("program length: %d\nwriting metadata\n", program_len);
     write_bank_metadata_to_flash(&bm);
+    printf("writing bank to flash\n");
     write_to_flash(program,get_bank_physical_address(bank),program_len);
+    printf("bank updated\n");
     //const uint8_t * al = get_bank_read_mm(get_bank_physical_address(bank));
     //struct bank_metadata sk = read_bank_metadata();
     //printf("`bank %d\n`%x %x %x | %c %c %c | %d`\n", bank, al[0], al[1], al[2], sk.names[bank][0], sk.names[bank][1], sk.names[bank][2], sk.size[bank]);
