@@ -95,6 +95,7 @@ void z80_control_start() {
 }
 void z80_control_return() {
     take_control();
+    show_main();
 }
 
 static const TransitionTable TBL[] = {
@@ -104,7 +105,7 @@ static const TransitionTable TBL[] = {
     {S_MAIN_SCREEN, E_CODE_LOADING, S_LOADING_SCREEN, code_loading}, // show_loading, do_receive
     {S_LOADING_SCREEN, E_CODE_LOADED, S_MAIN_SCREEN, show_main}, 
     {S_MAIN_SCREEN, E_SHORT_PRESS, S_Z80, z80_control_start},
-    {S_Z80, E_SHORT_PRESS, S_MAIN_SCREEN, z80_control_return},
+    {S_Z80, E_SHORT_PRESS, S_MAIN_SCREEN, z80_control_return}, // take_control, show_main
     {S_MAIN_SCREEN, E_DOUBLE_PRESS, S_BANK_SELECTION_SCREEN, show_bank_selection},
     {S_BANK_SELECTION_SCREEN, E_LONG_PRESS, S_MAIN_SCREEN, bank_selection_done}, // save_bank_selection, show_main
     {S_BANK_SELECTION_SCREEN, E_SHORT_PRESS, S_BANK_SELECTION_SCREEN, bank_selection_next},
