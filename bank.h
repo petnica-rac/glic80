@@ -2,6 +2,10 @@
 
 #include "pico/stdlib.h"
 
+#define TOTAL_BANKS 16
+#define BANK_NAME_MAX_LEN 16
+
+
 struct __attribute__((packed)) bank_metadata {
     char names[16][16];
     uint16_t size[16];

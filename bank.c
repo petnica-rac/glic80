@@ -12,11 +12,9 @@
 
 #define TOTAL_FLASH_SIZE 0x200000
 #define BANK_SIZE 0x8000
-#define TOTAL_BANKS 16
 #define BANK_METADATA_SIZE FLASH_SECTOR_SIZE
 #define EMPTY_BANK_STRING "<Empty>         "
 #define NO_NAME_BANK_STRING "<No name>       "
-#define BANK_NAME_MAX_LEN 16
 #define BANK_METADATA_VALIDITY_FLAG 0xDEAD0001
 
 int bank_id = 0;

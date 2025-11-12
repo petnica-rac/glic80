@@ -121,7 +121,7 @@ void verification_error()
 void _bank_selection_screen() {
     struct bank_metadata bm = read_bank_metadata();
     clear_display();
-    for (uint8_t row = 0; row < 16; row++) {
+    for (uint8_t row = 0; row < TOTAL_BANKS; row++) {
         write_display(row, 0, row == selected_bank, true, (char *)bm.names[row]);
     }
 }
