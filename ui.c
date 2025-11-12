@@ -7,9 +7,38 @@
 #include "bank.h"
 #include "display.h"
 
+
 uint8_t options_state = 0;
 int selected_bank = 0;
 
+
+static int month_str_to_num(const char *m) {
+    if (strcmp(m,"Jan")==0) return 1;
+    else if (strcmp(m,"Feb")==0) return 2;
+    else if (strcmp(m,"Mar")==0) return 3;
+    else if (strcmp(m,"Apr")==0) return 4;
+    else if (strcmp(m,"May")==0) return 5;
+    else if (strcmp(m,"Jun")==0) return 6;
+    else if (strcmp(m,"Jul")==0) return 7;
+    else if (strcmp(m,"Aug")==0) return 8;
+    else if (strcmp(m,"Sep")==0) return 9;
+    else if (strcmp(m,"Oct")==0) return 10;
+    else if (strcmp(m,"Nov")==0) return 11;
+    else if (strcmp(m,"Dec")==0) return 12;
+    else return 0;
+}
+
+static void init_build_timestamp(char* build_timestamp_str, size_t size) {
+    const char *date = __DATE__; /* "Mmm dd yyyy" */
+    const char *time = __TIME__; /* "hh:mm:ss" */
+    char mon[4];
+    int day, year, hour, min, sec;
+    if (sscanf(date, "%3s %d %d", mon, &day, &year) != 3) return;
+    if (sscanf(time, "%d:%d:%d", &hour, &min, &sec) != 3) return;
+    int month = month_str_to_num(mon);
+    int yy = year % 100;
+    snprintf(build_timestamp_str, size, "%02d%02d%02d%02d%02d", yy, month, day, hour, min);
+}
 
 //--------------------------------------------------------
 // DEBUG
@@ -33,8 +62,15 @@ void long_press_screen()
 
 void splash_screen()
 {
+    static char build_timestamp_str[11] = "YYMMDDHHMM\0";
+    static bool build_timestamp_initialized = false;
+    if (!build_timestamp_initialized) {
+        init_build_timestamp(build_timestamp_str, strlen(build_timestamp_str)+1);
+        build_timestamp_initialized = true;
+    }
     clear_display();
-    write_display(0,  0, false, false, "YYMMDDHHMM \x17\x20\x20\x17\x20");
+    write_display(0,  0, false, false, build_timestamp_str);
+    write_display(0,  strlen(build_timestamp_str), false, false, " \x17\x20\x20\x17\x20");
     write_display(1,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x17\x17\x20\x20");
     write_display(2,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
     write_display(3,  0, false, false, "\x17\x17\x17\x17\x20\x17\x20\x20\x20\x17\x20\x17\x17\x17\x17\x20");
