@@ -173,7 +173,7 @@ void save_bank_selection() {
 }
 
 void bank_selection_next() {
-    selected_bank++;
+    selected_bank = (selected_bank + 1) % TOTAL_BANKS;
     // refresh display
     _bank_selection_screen();
 }
