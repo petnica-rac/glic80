@@ -7,8 +7,8 @@
 
 
 struct __attribute__((packed)) bank_metadata {
-    char names[16][16];
-    uint16_t size[16];
+    char names[TOTAL_BANKS][BANK_NAME_MAX_LEN + 1];     // +1 for null terminator
+    uint16_t size[TOTAL_BANKS];
     uint64_t dirty;
 };
 

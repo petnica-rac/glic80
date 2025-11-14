@@ -117,10 +117,11 @@ void delete_all_banks() {
 }
 
 void update_bank(int bank) {
+    printf("updating bank: %d\n", bank);
     hard_assert(bank<TOTAL_BANKS);
     struct bank_metadata bm = read_bank_metadata();
     memset(bm.names[bank], ' ', BANK_NAME_MAX_LEN);
-    uint8_t name[] = NO_NAME_BANK_STRING;
+    uint8_t name[BANK_NAME_MAX_LEN + 1] = NO_NAME_BANK_STRING;
     printf("updating bank\n");
     // program starts with JR, reading it's name
     // name i
@@ -134,9 +135,9 @@ void update_bank(int bank) {
         // pad with spaces if name short 
         while (i < BANK_NAME_MAX_LEN) name[i++] = (uint8_t)' ';
         printf("finished reading program name\n");
-        printf("read: '%s'\n", name);
+        printf("read: %s\n", name);
     }
-    memcpy(bm.names[bank], name, BANK_NAME_MAX_LEN);
+    memcpy(bm.names[bank], name, BANK_NAME_MAX_LEN + 1);
     bm.size[bank] = program_len;
     write_bank_metadata_to_flash(&bm);
     write_to_flash(program,get_bank_physical_address(bank),program_len);
