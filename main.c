@@ -133,7 +133,7 @@ int main()
     run_simulation();
 #endif
 
-    load_bank(get_bank_id());
+    //load_bank(get_bank_id());
 
     while (1) {
         check_receive();

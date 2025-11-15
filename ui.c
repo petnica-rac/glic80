@@ -94,8 +94,25 @@ void splash_screen()
 void credits_screen()
 {
     clear_display();
-    write_display(0, 0, false, false, "GLIsin");
-    write_display(1, 3, false, false, "Caki");
+    int row = 0;
+    int start_position = 4;
+    write_display(row, start_position, false, false, "GLIC/80");
+    row = 4;
+    write_display(row, start_position, true, false, "GLI");
+    write_display(row++, start_position+3, false, false, "sin");
+    write_display(row, start_position+3, true, false, "C");
+    write_display(row++, start_position+3+1, false, false, "aki");
+    write_display(row++, start_position+3+1, true, false, "/");
+    write_display(row, start_position+3+1, false, false, "Z");
+    write_display(row++, start_position+3+1+1, true, false, "80");
+    row = 11;
+    write_display(row, 0, false, false, "fmaster");
+    write_display(row++, 9, false, false, "nkusla");
+    write_display(row++, 5, false, false, "eru27");
+    write_display(row, 0, false, false, "blin04");
+    write_display(row, 7, false, false, "snstefan");
+    row = 15;
+    write_display(row, 1, true, false, "50 godina Z80!");
 }
 
 void main_screen()
@@ -104,16 +121,25 @@ void main_screen()
     uint8_t row = 0;
     printf("Entering menu...%d\n", get_program_length());
     clear_display();
-    write_display(row++, 0, false, false, "WAITING CODE...");
-    if (get_program_length() > 0)
-    {
-        row++;
-        write_display(row, 0, false, true, "PUSH");
-        write_display(row, 5, true, false, "X");
-        write_display(row, 7, false, false, "TO RUN");
-
-        write_display(15, 0, false, false, "2025-11-06 23:00");
+    char buf[17];
+    sprintf(buf, "BANK %d", get_bank_id());
+    write_display(row++, 0, false, false, buf);
+    row++;
+    struct bank_metadata bm = read_bank_metadata();
+    write_display(row++, 0, false, false, (char *)bm.names[get_bank_id()]);
+    sprintf(buf, "%d bytes", get_program_length());
+    write_display(row++, 0, false, false, buf);
+    row = 13;
+    if(get_program_length()!=0) {
+        write_display(row, 0, false, false, ". ");
+        write_display(row, 4, false, false, "to run");
     }
+    row++;
+    write_display(row, 0, false, false, "..");
+    write_display(row, 4, false, false, "select bank");
+    row++;
+    write_display(row, 0, false, false, "__");
+    write_display(row, 4, false, false, "options");
 }
 
 void loading_screen()
