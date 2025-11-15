@@ -10,6 +10,9 @@ void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *
 void clear_display();
 
 void display_init();
+void multicore_z80_display_worker_init();
+void timer_resume_z80_display_irq();
+void timer_pause_z80_display_irq();
 
 void vram_reset_counters();
 void shift_register_mode(uint8_t mode);

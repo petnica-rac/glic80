@@ -115,10 +115,6 @@ void init_pins()
 
 int main()
 {
-    uint32_t counter = 0;
-
-    //
-
     stdio_init_all();
 
     init_pins();
@@ -129,6 +125,7 @@ int main()
     sleep_ms(1000); // Wait for usb to reconnect...
 
     display_init();
+    multicore_z80_display_worker_init();
     clear_program();
     splash_screen();
 

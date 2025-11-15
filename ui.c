@@ -100,6 +100,7 @@ void credits_screen()
 
 void main_screen()
 {
+    load_bank(get_bank_id());
     uint8_t row = 0;
     printf("Entering menu...%d\n", get_program_length());
     clear_display();
