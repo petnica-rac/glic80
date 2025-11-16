@@ -128,12 +128,11 @@ int main()
     multicore_z80_display_worker_init();
     clear_program();
     splash_screen();
+    disable_double_button();
 
 #ifdef DEV_DEBUG 
     run_simulation();
 #endif
-
-    //load_bank(get_bank_id());
 
     while (1) {
         check_receive();

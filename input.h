@@ -10,3 +10,5 @@ void do_receive();
 
 // button
 void check_button();
+void disable_double_button();
+void enable_double_button();

@@ -69,6 +69,7 @@ typedef struct {
     uint64_t press_time;
     uint64_t last_release;
     bool waiting_double;
+    bool double_disabled;
 } button_t;
 
 static button_t btn = {0};
@@ -99,7 +100,7 @@ button_event_t button_update() {
                 btn.waiting_double = false;
             } else {
                 // Candidate for short or double
-                if (btn.waiting_double && (now - btn.last_release < DOUBLE_GAP_US)) {
+                if (btn.waiting_double && (now - btn.last_release < DOUBLE_GAP_US && !btn.double_disabled)) {
                     event = BTN_DOUBLE;
                     btn.waiting_double = false;
                 } else {
@@ -111,7 +112,7 @@ button_event_t button_update() {
     }
 
     // Timeout waiting for a second press → short press confirmed
-    if (btn.waiting_double && (now - btn.last_release >= DOUBLE_GAP_US)) {
+    if (btn.waiting_double && (now - btn.last_release >= DOUBLE_GAP_US || btn.double_disabled)) {
         event = BTN_SHORT;
         btn.waiting_double = false;
     }
@@ -127,4 +128,12 @@ void check_button() {
         case BTN_DOUBLE: on_double_press(); /*printf("Double press\n"); double_screen();*/ break;
         default: break;
     }
+}
+
+void disable_double_button() {
+    btn.double_disabled = true;
+}
+
+void enable_double_button() {
+    btn.double_disabled = false;
 }

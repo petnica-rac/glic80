@@ -50,6 +50,7 @@ void show_splash() {
     splash_screen();
 }
 void show_main() {
+    enable_double_button();
     main_screen();
 }
 void show_credits() {
@@ -63,6 +64,7 @@ void code_loading() {
     do_receive();
 }
 void show_bank_selection() {
+    disable_double_button();
     bank_selection_screen();
 }
 void use_selected_bank() {
@@ -74,6 +76,7 @@ void bank_selection_done() {
 }
 //void bank_selection_next();
 void show_options() {
+    disable_double_button();
     options_screen();
 }
 //void options_next();
