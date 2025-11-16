@@ -148,13 +148,13 @@ void main(int argc, char **argv)
     //
     // we are all done...
     //
+    tcdrain(tty_fd);
     ret = tcflush(tty_fd, TCIFLUSH);
     if (ret < 0)
     {
         perror(argv[1]);
         exit(15);
     }
-    tcdrain(tty_fd);
     //
     // stty invokes tcgetattr...
     //
