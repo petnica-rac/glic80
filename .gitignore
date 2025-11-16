@@ -2,4 +2,5 @@ build/**
 !build/.gitkeep
 .vscode/
 a.out
-**/.DS_Storeglic80_send
+**/.DS_Store
+glic80_send
