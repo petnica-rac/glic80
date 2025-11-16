@@ -70,6 +70,7 @@ typedef struct {
     uint64_t last_release;
     bool waiting_double;
     bool double_disabled;
+    bool long_event_happened;  // track early long press event trigger
 } button_t;
 
 static button_t btn = {0};
@@ -86,7 +87,16 @@ button_event_t button_update() {
     }
 
     if ((now - btn.last_change) > DEBOUNCE_US) {
-        if (state && !btn.pressed) {
+        if (!btn.long_event_happened && state && btn.pressed) {  // detect long press
+            // Button still pressed
+            // Check for long press
+            if ((now - btn.press_time) >= LONG_PRESS_US) {
+                event = BTN_LONG;
+                btn.pressed = true;
+                btn.waiting_double = false;
+                btn.long_event_happened = true;
+            }
+        } else if (!btn.long_event_happened && state && !btn.pressed) { // ignore if long press happened but not released yet
             // Button just pressed
             btn.pressed = true;
             btn.press_time = now;
@@ -95,10 +105,15 @@ button_event_t button_update() {
             btn.pressed = false;
             uint64_t press_duration = now - btn.press_time;
 
-            if (press_duration >= LONG_PRESS_US) {
-                event = BTN_LONG;
-                btn.waiting_double = false;
-            } else {
+            if (btn.long_event_happened) {  // allow normal operation after long press release
+                // Long press already reported
+                btn.long_event_happened = false;
+                return BTN_NONE;
+            } else
+            /*if (press_duration >= LONG_PRESS_US) { // commenting out as long press is now recognized as soon as it happens
+                // event = BTN_LONG;
+                // btn.waiting_double = false;
+            } else*/ {
                 // Candidate for short or double
                 if (btn.waiting_double && (now - btn.last_release < DOUBLE_GAP_US && !btn.double_disabled)) {
                     event = BTN_DOUBLE;
