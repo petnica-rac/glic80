@@ -137,10 +137,9 @@ void update_bank(int bank) {
     struct bank_metadata bm = read_bank_metadata();
     memset(bm.names[bank], ' ', BANK_NAME_MAX_LEN);
     uint8_t name[BANK_NAME_MAX_LEN + 1] = NO_NAME_BANK_STRING;
-    printf("updating bank\n");
-    // program starts with JR, reading it's name
-    // name i
-    if (program[0] == 0x18) {
+
+    // if the program has a valid header, it should start with 0x18 
+    if (get_program_length() > 0 && get_program_byte(0) == 0x18) {
         int offset = 2;     // offset for program name in bytes 
         int i = 0;
         while (program[i + offset] != 0 && i < BANK_NAME_MAX_LEN) { // TODO: string does not have null terminator, read jump relative address to figure out how many bytes there are
