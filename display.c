@@ -309,7 +309,7 @@ void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *
 }
 
 // refresh_timer_callback is invoked on every refresh timer tick
-bool refresh_timer_callback(__unused struct repeating_timer *t)
+bool __no_inline_not_in_flash_func(refresh_timer_callback)(__unused struct repeating_timer *t)
 {
     // Do not perform long/blocking operations inside the timer callback (it runs in IRQ context).
     // Just request a refresh and return immediately.
@@ -342,20 +342,20 @@ void take_display()
     printf("display taken\n");
 }
 
-// Core1 worker: performs the heavy display refresh from z80 vram when requested by timer IRQ
-void core1_display_worker(void) {
-    //multicore_lockout_victim_init();
-    flash_safe_execute_core_init();
-    printf("core1 display worker started in flash safe mode\n");
+void __no_inline_not_in_flash_func(display_z80_vram)() {
+    vram_advance();
+    vram_copy();  // blocking ~5ms
+    send_display(); // blocking ~7ms
+    make_int();
+}
+
+void __no_inline_not_in_flash_func(do_work)() {
     while (1) {
         if (oled_refresh_pending)
         {
             //printf("%d", oled_refresh_pending);
             oled_refresh_pending = false;
-            vram_advance();
-            vram_copy();  // blocking ~5ms
-            send_display(); // blocking ~7ms
-            make_int();
+            display_z80_vram();
         }
         // small yield to avoid spinning too hard
         sleep_ms(1);
@@ -363,10 +363,18 @@ void core1_display_worker(void) {
     }
 }
 
+// Core1 worker: performs the heavy display refresh from z80 vram when requested by timer IRQ
+void core1_worker(void) {
+    //multicore_lockout_victim_init();
+    flash_safe_execute_core_init();
+    printf("core1 display worker started in flash safe mode\n");
+    do_work();
+}
+
 void multicore_z80_display_worker_init() {
     // Launch core1 worker once to handle the expensive display refresh work.
-    multicore_launch_core1(core1_display_worker);
-    //sleep_ms(100);
+    multicore_launch_core1(core1_worker);
+    sleep_ms(100);
 }
 
 void timer_pause_z80_display_irq() {

@@ -37,28 +37,39 @@ struct write_to_flash_params {
     size_t len;
 };
 
-void _write_to_flash(void* p) {
+void __no_inline_not_in_flash_func(_write_to_flash)(void* p) {
     struct write_to_flash_params* param = (struct write_to_flash_params*)p;
     uint32_t flash_sector_start = FLASH_SECTOR_SIZE * (param->offset/FLASH_SECTOR_SIZE);
     uint32_t sector_offset = param->offset%FLASH_SECTOR_SIZE;
     size_t erase_size = FLASH_SECTOR_SIZE * ((sector_offset + param->len)/FLASH_SECTOR_SIZE + ((sector_offset + param->len)%FLASH_SECTOR_SIZE == 0 ? 0 : 1));
-    printf("_write_to_flash: erase flash from 0x%08x size %u\n", flash_sector_start, (unsigned)erase_size);
+    //printf("_write_to_flash: erase flash from 0x%08x size %u\n", flash_sector_start, (unsigned)erase_size);
     flash_range_erase(flash_sector_start, erase_size);
     uint32_t flash_page_start = FLASH_PAGE_SIZE * (param->offset/FLASH_PAGE_SIZE);
     uint32_t page_offset = param->offset%FLASH_PAGE_SIZE;
     size_t program_size = FLASH_PAGE_SIZE * ((page_offset + param->len)/FLASH_PAGE_SIZE + ((page_offset + param->len)%FLASH_PAGE_SIZE == 0 ? 0 : 1));
     uint8_t data[program_size];
-    memset(data, 0xFF, sizeof(data));
-    memcpy(data+page_offset, param->data, param->len);
-    //sleep_ms(1);
-    printf("_write_to_flash: programming flash at 0x%08x size %u\n", flash_page_start, (unsigned)program_size);
+    //memset(data, 0xFF, sizeof(data));
+    for(size_t i = 0; i < program_size; i++) {
+        data[i] = 0xFF;
+    }
+    //memcpy(data+page_offset, param->data, param->len);
+    for(size_t i = 0; i < param->len; i++) {
+        data[page_offset + i] = param->data[i];
+    }
+    //printf("_write_to_flash: programming flash at 0x%08x size %u\n", flash_page_start, (unsigned)program_size);
     flash_range_program(flash_page_start, data, program_size);
+}
+
+int __no_inline_not_in_flash_func(_start_safe_write_to_flash)(const void * data, uint32_t address, size_t size) {
+    struct write_to_flash_params p = {data, address, size};
+    int rc = flash_safe_execute(_write_to_flash, (void*)&p, UINT32_MAX);
+    return rc;
 }
 
 void write_to_flash(const void * data, uint32_t address, size_t size) {
     struct write_to_flash_params p = {data, address, size};
     timer_pause_z80_display_irq(); // strictly speaking, this is not necessary as the timer is not running at the time of writing to a bank
-    int rc = flash_safe_execute(_write_to_flash, (void*)&p, UINT32_MAX);
+    int rc =_start_safe_write_to_flash(data, address, size);
     timer_resume_z80_display_irq(); // strictly speaking, this is not necessary as the timer is not running at the time of writing to a bank
     printf("flash_safe_execute returned with %d\n", rc);
 }
