@@ -128,7 +128,8 @@ void delete_bank(int bank) {
 }
 
 void delete_all_banks() {
-    for(int i = 0; i<TOTAL_BANKS; i++) delete_bank(i);
+    struct bank_metadata bm = create_empty_bank_metadata();
+    write_bank_metadata_to_flash(&bm);
 }
 
 void update_bank(int bank) {
