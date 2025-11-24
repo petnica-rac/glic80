@@ -45,6 +45,7 @@ add_executable(glic80rp
     menu_fsm.c
     ui.c
     input.c
+    multicore.c
 )
 
 if(DEFINED ENV{DEBUG})

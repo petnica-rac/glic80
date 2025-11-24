@@ -4,6 +4,7 @@
 #include "hardware/spi.h"
 #include "hardware/pio.h"
 #include "hardware/clocks.h"
+#include "pico/flash.h"
 #include "ckdiv.pio.h"
 
 #include "defs.h"
@@ -12,6 +13,7 @@
 #include "ui.h"
 #include "display.h"
 #include "z80.h"
+#include "multicore.h"
 
 
 
@@ -125,6 +127,7 @@ int main()
     sleep_ms(1000); // Wait for usb to reconnect...
 
     display_init();
+    flash_safe_execute_core_init();
     multicore_z80_display_worker_init();
     clear_program();
     splash_screen();

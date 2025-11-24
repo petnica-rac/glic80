@@ -11,6 +11,7 @@
 #include "display.h"
 #include "ui.h"
 #include "bank.h"
+#include "multicore.h"
 
 // reset cpu resets z80 for 100 ms
 void reset_cpu()

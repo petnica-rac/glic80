@@ -5,10 +5,10 @@
 
 #include "hardware/spi.h"
 #include "hardware/pio.h"
-#include "pico/multicore.h"
 #include "pico/flash.h"
 
 #include "defs.h"
+#include "multicore.h"
 
 //
 // Here we have routines that will be run on a second core.
@@ -23,12 +23,6 @@ extern uint8_t VFont[];
 // 2 kB + 256 bytes of video ram is stored here
 uint8_t video_ram[VIDEO_RAM_LEN];
 
-static struct repeating_timer oled_refresh_timer;
-// flag set by timer IRQ to request a refresh handled on core1
-static volatile bool oled_refresh_pending = false;
-// track if display is given
-static bool display_given = false;
-static bool timer_started = false;
 
 // set shift register mode sets S0 and S1 pins on HCT299
 // valid modes:
@@ -308,86 +302,9 @@ void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *
     }
 }
 
-// refresh_timer_callback is invoked on every refresh timer tick
-bool __no_inline_not_in_flash_func(refresh_timer_callback)(__unused struct repeating_timer *t)
-{
-    // Do not perform long/blocking operations inside the timer callback (it runs in IRQ context).
-    // Just request a refresh and return immediately.
-    //printf(".");
-    oled_refresh_pending = true;
-    return true; // keep timer running
-}
-
-// give_display turns z80 display refresh on
-void give_display()
-{
-    printf("give display\n");
-    //printf("\n%d\n", oled_refresh_pending);
-    clear_display();
-    display_given = true;
-    timer_resume_z80_display_irq();
-    gpio_put(PIN_PROBE, 1);
-    sleep_ms(60);
-    printf("display given\n");
-}
-
-// take_display stops refreshing display with z80 data
-void take_display()
-{
-    printf("take display\n");
-    timer_pause_z80_display_irq();
-    display_given = false;
-    gpio_put(PIN_PROBE, 0);
-    clear_display();
-    printf("display taken\n");
-}
-
 void __no_inline_not_in_flash_func(display_z80_vram)() {
     vram_advance();
     vram_copy();  // blocking ~5ms
     send_display(); // blocking ~7ms
     make_int();
-}
-
-void __no_inline_not_in_flash_func(do_work)() {
-    while (1) {
-        if (oled_refresh_pending)
-        {
-            //printf("%d", oled_refresh_pending);
-            oled_refresh_pending = false;
-            display_z80_vram();
-        }
-        // small yield to avoid spinning too hard
-        sleep_ms(1);
-        //printf("0");
-    }
-}
-
-// Core1 worker: performs the heavy display refresh from z80 vram when requested by timer IRQ
-void core1_worker(void) {
-    //multicore_lockout_victim_init();
-    flash_safe_execute_core_init();
-    printf("core1 display worker started in flash safe mode\n");
-    do_work();
-}
-
-void multicore_z80_display_worker_init() {
-    // Launch core1 worker once to handle the expensive display refresh work.
-    multicore_launch_core1(core1_worker);
-    sleep_ms(100);
-}
-
-void timer_pause_z80_display_irq() {
-    if(display_given && timer_started) {
-        cancel_repeating_timer(&oled_refresh_timer);
-        sleep_ms(OLED_REFRESH_PERIOD_MS + 10); // make sure that timer is cancelled and fired!
-        timer_started = false;
-    }
-}
-
-void timer_resume_z80_display_irq() {
-    if(display_given && !timer_started) {
-        add_repeating_timer_ms(-OLED_REFRESH_PERIOD_MS, refresh_timer_callback, NULL, &oled_refresh_timer); // 20 fps. It takes 1.6 + 5.2 + 6.5 ms to transfer video ram to display.
-        timer_started = true;
-    }
 }

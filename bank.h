@@ -5,13 +5,15 @@
 #define TOTAL_BANKS 16
 #define BANK_NAME_MAX_LEN 16
 
+#define TOTAL_FLASH_SIZE 0x200000
+#define BANK_SIZE 0x8000
+#define BANK_METADATA_SIZE FLASH_SECTOR_SIZE
 
 struct __attribute__((packed)) bank_metadata {
     char names[TOTAL_BANKS][BANK_NAME_MAX_LEN + 1];     // +1 for null terminator
     uint16_t size[TOTAL_BANKS];
     uint64_t dirty;
 };
-
 
 struct bank_metadata read_bank_metadata();
 
