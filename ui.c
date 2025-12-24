@@ -117,16 +117,30 @@ void credits_screen()
 
 void main_screen()
 {
-    load_bank(get_bank_id());
+    if (get_bank_selected()) 
+        load_bank(get_bank_id());
+
     uint8_t row = 0;
     printf("Entering menu...%d\n", get_program_length());
     clear_display();
     char buf[17];
-    sprintf(buf, "BANK %d", get_bank_id());
+    if (get_bank_selected())
+        sprintf(buf, "BANK %d", get_bank_id());
+    else 
+        sprintf(buf, "TEMP");    
+
     write_display(row++, 0, false, false, buf);
     row++;
-    struct bank_metadata bm = read_bank_metadata();
-    write_display(row++, 0, false, false, (char *)bm.names[get_bank_id()]);
+
+    if (get_bank_selected()) {
+        struct bank_metadata bm = read_bank_metadata();
+        write_display(row++, 0, false, false, (char *)bm.names[get_bank_id()]);
+    }
+    else {
+        char* program_name = NO_NAME_BANK_STRING;
+        // program_name = readProgramName();
+        write_display(row++, 0, false, false, program_name);
+    }
     sprintf(buf, "%d bytes", get_program_length());
     write_display(row++, 0, false, false, buf);
     row = 13;
@@ -197,6 +211,7 @@ void bank_selection_screen() {
 
 void save_bank_selection() {
     set_bank_id(selected_bank);
+    set_bank_selected(true);
 }
 
 void bank_selection_next() {

@@ -11,13 +11,13 @@
 #include "display.h"
 #include "multicore.h"
 
-#define EMPTY_BANK_STRING "<Empty>         "
-#define NO_NAME_BANK_STRING "<No name>       "
-#define BANK_METADATA_VALIDITY_FLAG 0xEFBEADDEDECAFBAEULL
-
 int bank_id = 0;
 int get_bank_id() {return bank_id;}
 void set_bank_id(int id) {bank_id=id;}
+
+bool bank_selected = false;
+bool get_bank_selected() {return bank_selected;}
+void set_bank_selected(bool selected) {bank_selected=selected;}
 
 int program_len;
 int get_program_length() {return program_len;}

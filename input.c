@@ -34,7 +34,7 @@ void do_receive() {
     }
     set_program_length(i);
 
-    update_bank(get_bank_id());
+    // update_bank(get_bank_id());
 
     printf("Got program");
     for (int i = 0; i < get_program_length(); i++)
