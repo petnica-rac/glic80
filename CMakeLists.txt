@@ -100,17 +100,19 @@ set(GIT_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/.git/index"
 )
 
-# Build-time command to generate header
-add_custom_command(
-  OUTPUT "${GIT_HEADER}"
+add_custom_target(generate_git_header ALL
+  COMMAND "${CMAKE_COMMAND}" -E rm -f "${GIT_HEADER}"
   COMMAND "${CMAKE_COMMAND}"
           -DOUTPUT=${GIT_HEADER}
           -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
-          -P ${GIT_SCRIPT}
+          -P "${GIT_SCRIPT}"
   DEPENDS ${GIT_DEPENDS}
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  BYPRODUCTS "${GIT_HEADER}"
   VERBATIM
 )
+
+add_dependencies(glic80rp generate_git_header)
 
 # Make the executable depend on the generated header
 target_sources(glic80rp PRIVATE "${GIT_HEADER}")
