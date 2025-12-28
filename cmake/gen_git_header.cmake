@@ -32,33 +32,36 @@ if(GIT_EXE)
     execute_process(
       COMMAND "${GIT_EXE}" describe --always --dirty --tags
       WORKING_DIRECTORY "${WORKDIR}"
+      RESULT_VARIABLE _r_desc
       OUTPUT_VARIABLE _desc
       OUTPUT_STRIP_TRAILING_WHITESPACE
       ERROR_QUIET
     )
-    if(_desc)
+    if(_r_desc EQUAL 0 AND _desc)
       set(GIT_DESCRIBE "${_desc}")
     endif()
 
     execute_process(
       COMMAND "${GIT_EXE}" rev-parse --abbrev-ref HEAD
       WORKING_DIRECTORY "${WORKDIR}"
+      RESULT_VARIABLE _r_branch
       OUTPUT_VARIABLE _branch
       OUTPUT_STRIP_TRAILING_WHITESPACE
       ERROR_QUIET
     )
-    if(_branch)
+    if(_r_branch EQUAL 0 AND _branch)
       set(GIT_BRANCH "${_branch}")
     endif()
 
     execute_process(
       COMMAND "${GIT_EXE}" status --porcelain
       WORKING_DIRECTORY "${WORKDIR}"
+      RESULT_VARIABLE _r_status
       OUTPUT_VARIABLE _status
       OUTPUT_STRIP_TRAILING_WHITESPACE
       ERROR_QUIET
     )
-    if(_status)
+    if(_r_status EQUAL 0 AND _status)
       set(GIT_DIRTY "1")
     endif()
   endif()
