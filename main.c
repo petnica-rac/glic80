@@ -14,7 +14,6 @@
 #include "display.h"
 #include "z80.h"
 #include "multicore.h"
-#include "git_version.h"
 
 
 // set_pin configures pin to SIO, output;
