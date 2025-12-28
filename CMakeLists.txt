@@ -93,20 +93,14 @@ pico_add_extra_outputs(glic80rp)
 set(GIT_HEADER ${CMAKE_CURRENT_BINARY_DIR}/generated/git_version.h)
 set(GIT_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/cmake/gen_git_header.cmake)
 
-# Files that commonly change when commit/dirty changes
-# (not perfect for every git layout, but good in practice)
-set(GIT_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/.git/HEAD"
-  "${CMAKE_CURRENT_SOURCE_DIR}/.git/index"
-)
-
+# Always run the git header generation script; it will only rewrite the file
+# if the contents actually change, so the performance impact is minimal.
 add_custom_target(generate_git_header ALL
   COMMAND "${CMAKE_COMMAND}" -E rm -f "${GIT_HEADER}"
   COMMAND "${CMAKE_COMMAND}"
           -DOUTPUT=${GIT_HEADER}
           -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
           -P "${GIT_SCRIPT}"
-  DEPENDS ${GIT_DEPENDS}
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   BYPRODUCTS "${GIT_HEADER}"
   VERBATIM
