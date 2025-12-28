@@ -40,3 +40,4 @@ int get_program_length();
 void set_program_length(int length);
 uint8_t get_program_byte(size_t index);
 void set_program_byte(size_t index, uint8_t data);
+void read_program_name(uint8_t* name_buffer);
