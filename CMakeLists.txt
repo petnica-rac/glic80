@@ -85,3 +85,30 @@ target_link_libraries(glic80rp
 )
 
 pico_add_extra_outputs(glic80rp)
+
+# ---- Git version header generation ----
+# This section uses git to generate a header file with version info at build time
+
+# Where the generated header will go
+set(GIT_HEADER ${CMAKE_CURRENT_BINARY_DIR}/generated/git_version.h)
+set(GIT_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/cmake/gen_git_header.cmake)
+
+# Always run the git header generation script; it will only rewrite the file
+# if the contents actually change, so the performance impact is minimal.
+add_custom_target(generate_git_header ALL
+  COMMAND "${CMAKE_COMMAND}" -E rm -f "${GIT_HEADER}"
+  COMMAND "${CMAKE_COMMAND}"
+          -DOUTPUT=${GIT_HEADER}
+          -DWORKDIR=${CMAKE_CURRENT_SOURCE_DIR}
+          -P "${GIT_SCRIPT}"
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  BYPRODUCTS "${GIT_HEADER}"
+  VERBATIM
+)
+
+add_dependencies(glic80rp generate_git_header)
+
+# Make the executable depend on the generated header
+
+# Make sure compiler can include it
+target_include_directories(glic80rp PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")

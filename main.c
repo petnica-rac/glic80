@@ -16,7 +16,6 @@
 #include "multicore.h"
 
 
-
 // set_pin configures pin to SIO, output;
 void set_pin(int pin, bool val)
 {
