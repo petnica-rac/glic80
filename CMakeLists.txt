@@ -115,7 +115,6 @@ add_custom_target(generate_git_header ALL
 add_dependencies(glic80rp generate_git_header)
 
 # Make the executable depend on the generated header
-target_sources(glic80rp PRIVATE "${GIT_HEADER}")
 
 # Make sure compiler can include it
 target_include_directories(glic80rp PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
