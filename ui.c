@@ -90,8 +90,7 @@ void splash_screen()
 
     write_display(14, 0, false, false, "FIRMWARE ");
     char git_short_hash[7];
-    strncpy(git_short_hash, GIT_COMMIT, 6);
-    git_short_hash[6] = '\0';
+    snprintf(git_short_hash, sizeof(git_short_hash), "%.6s", GIT_COMMIT);
     write_display(14, 9, false, false, git_short_hash);
     write_display(14, 15, GIT_DIRTY, false, GIT_DIRTY ? "d" : " ");
 
