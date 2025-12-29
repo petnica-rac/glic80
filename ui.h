@@ -15,6 +15,8 @@ void long_press_screen();
 
 void splash_screen();
 
+void about_screen();
+
 void credits_screen();
 
 void main_screen();
