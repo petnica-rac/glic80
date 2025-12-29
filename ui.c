@@ -151,15 +151,14 @@ void credits_screen()
     clear_display();
     int row = 0;
     int start_position = 4;
-    write_display(row, start_position, false, false, "GLIC/80");
+    write_display(row, start_position, false, false, "GLIC80");
     row = 4;
     write_display(row, start_position, true, false, "GLI");
     write_display(row++, start_position+3, false, false, "sin");
     write_display(row, start_position+3, true, false, "C");
     write_display(row++, start_position+3+1, false, false, "aki");
-    write_display(row++, start_position+3+1, true, false, "/");
-    write_display(row, start_position+3+1, false, false, "Z");
-    write_display(row++, start_position+3+1+1, true, false, "80");
+    write_display(row, start_position+3, false, false, "Z");
+    write_display(row++, start_position+3+1, true, false, "80");
     row = 11;
     write_display(row, 0, false, false, "fmaster");
     write_display(row++, 9, false, false, "nkusla");
