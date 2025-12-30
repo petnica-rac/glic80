@@ -63,16 +63,7 @@ void long_press_screen()
 
 void splash_screen()
 {
-    // commented out because it will be used in the about section
-    /*static char build_timestamp_str[11] = "YYMMDDHHMM\0";
-    static bool build_timestamp_initialized = false;
-    if (!build_timestamp_initialized) {
-        init_build_timestamp(build_timestamp_str, strlen(build_timestamp_str)+1);
-        build_timestamp_initialized = true;
-    }*/
     clear_display();
-    //write_display(0,  0, false, false, build_timestamp_str);
-    //write_display(0,  strlen(build_timestamp_str), false, false, " \x17\x20\x20\x17\x20");
     write_display(0,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x17\x20\x20\x17\x20");
     write_display(1,  0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x17\x17\x20\x20");
     write_display(2,  0, false, false, "\x17\x17\x17\x17\x20\x17\x20\x20\x20\x17\x20\x17\x17\x17\x17\x20");
@@ -99,20 +90,75 @@ void splash_screen()
     write_display(15, 7, false, false, "TO START ");
 }
 
+void about_screen() {
+    clear_display();
+    uint8_t row = 0;
+
+    // free space for anything additional we want to add to the about screen
+    row = 7;
+
+    // build datetime
+    static char build_timestamp_str[11] = "YYMMDDHHMM\0";
+    static bool build_timestamp_initialized = false;
+    if (!build_timestamp_initialized) {
+        init_build_timestamp(build_timestamp_str, strlen(build_timestamp_str)+1);
+        build_timestamp_initialized = true;
+    }
+    write_display(row, 0, false, false, "Built:");
+    write_display(row++, 6, false, false, build_timestamp_str);
+    row++;
+
+    // repository info
+    write_display(row++, 0, false, false, "GH:  petnica-rac");
+    write_display(row++, 0, false, false, "Repo: glic80");
+    row++;
+
+    // branch name, commit hash, dirty flag
+    char git_short_branch_name[9];
+    snprintf(git_short_branch_name, sizeof(git_short_branch_name), "%.8s", GIT_BRANCH);
+    write_display(row, 0, false, false, git_short_branch_name);
+    if(sizeof(GIT_BRANCH)>8+1) {
+        char element[2] = {git_short_branch_name[7],0};
+        write_display(row, 7, true, false, element);
+    }
+    write_display(row, 8, false, false, ":");
+    char git_short_hash[7];
+    snprintf(git_short_hash, sizeof(git_short_hash), "%.6s", GIT_COMMIT);
+    write_display(row, 9, false, false, git_short_hash);
+    write_display(row++, 15, GIT_DIRTY, false, GIT_DIRTY ? "d" : " ");
+    row++;
+
+    // git describe; row should be at least 14 in case that there is overflow (highly likely)
+    int available_rows = 16 - row;
+    if(available_rows <= 0) return;
+    char git_describe[] = GIT_DESCRIBE;
+    int characters_left = strlen(git_describe)-1;
+    for(int i=0; i<available_rows; i++) {
+        if(characters_left <= 0) break;
+        char part[17];
+        snprintf(part, sizeof(part), "%.16s", git_describe + i*16);
+        write_display(row+i, 0, false, false, part);
+        characters_left -= 16;
+        if(available_rows - i - 1 == 0 && characters_left > 0) {
+            char element[2] = {part[15],0};
+            write_display(row + i, 15, true, false, element);
+        }
+    }
+}
+
 void credits_screen()
 {
     clear_display();
     int row = 0;
     int start_position = 4;
-    write_display(row, start_position, false, false, "GLIC/80");
+    write_display(row, start_position, false, false, "GLIC80");
     row = 4;
     write_display(row, start_position, true, false, "GLI");
     write_display(row++, start_position+3, false, false, "sin");
     write_display(row, start_position+3, true, false, "C");
     write_display(row++, start_position+3+1, false, false, "aki");
-    write_display(row++, start_position+3+1, true, false, "/");
-    write_display(row, start_position+3+1, false, false, "Z");
-    write_display(row++, start_position+3+1+1, true, false, "80");
+    write_display(row, start_position+3, false, false, "Z");
+    write_display(row++, start_position+3+1, true, false, "80");
     row = 11;
     write_display(row, 0, false, false, "fmaster");
     write_display(row++, 9, false, false, "nkusla");
