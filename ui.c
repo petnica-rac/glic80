@@ -10,7 +10,13 @@
 
 
 uint8_t options_state = 0;
-int selected_bank = 0;
+int selected_bank = 0;      // currently selected bank in the menu
+
+
+// flag indicating whether a flash bank is selected 
+bool bank_selected = false;
+bool get_bank_selected() {return bank_selected;}
+void set_bank_selected(bool selected) {bank_selected=selected;}
 
 
 static int month_str_to_num(const char *m) {
@@ -171,20 +177,41 @@ void credits_screen()
 
 void main_screen()
 {
-    load_bank(get_bank_id());
+    uint8_t program_name[BANK_NAME_MAX_LEN + 1] = EMPTY_BANK_STRING;
+    int program_length = 0;
+
+    // read necessary info about program in RAM or in bank
+    if (get_bank_selected()) {
+        load_bank(get_bank_id());
+        struct bank_metadata bm = read_bank_metadata();
+        program_length = bm.size[get_bank_id()];
+        memcpy(program_name, bm.names[get_bank_id()], BANK_NAME_MAX_LEN + 1);
+    }
+    else {
+        read_program_name(program_name);
+        program_length = get_program_length();
+        if (program_length > 0)
+            read_program_name(program_name);
+    }
+
     uint8_t row = 0;
-    printf("Entering menu...%d\n", get_program_length());
+    printf("Entering menu...%d\n", program_length);
     clear_display();
     char buf[17];
-    sprintf(buf, "BANK %d", get_bank_id());
+    if (get_bank_selected())
+        sprintf(buf, "BANK %d", get_bank_id());
+    else 
+        sprintf(buf, "TEMP");    
+
     write_display(row++, 0, false, false, buf);
     row++;
-    struct bank_metadata bm = read_bank_metadata();
-    write_display(row++, 0, false, false, (char *)bm.names[get_bank_id()]);
-    sprintf(buf, "%d bytes", get_program_length());
+
+    write_display(row++, 0, false, false, (char *)program_name);
+    sprintf(buf, "%d bytes", program_length);
+
     write_display(row++, 0, false, false, buf);
     row = 13;
-    if(get_program_length()!=0) {
+    if(program_length > 0) {
         write_display(row, 0, false, false, ". ");
         write_display(row, 4, false, false, "to run");
     }
@@ -205,10 +232,10 @@ void loading_screen()
 void _options_screen()
 {
     clear_display();
-    write_display(0, 0, (options_state == 0), false, "Save code");
-    write_display(2, 0, (options_state == 1), false, "Delete bank");
-    write_display(4, 0, (options_state == 2), false, "Delete all banks");
-    write_display(15, 0, (options_state == 3), false, "Exit");
+    write_display(0, 0, (options_state == 0), false, "CLEAR BANK");
+    write_display(2, 0, (options_state == 1), false, "CLEAR ALL BANKS");
+    write_display(4, 0, (options_state == 2), false, "ABOUT");
+    write_display(15, 0, (options_state == 3), false, "EXIT");
 }
 
 void options_screen()
@@ -251,6 +278,7 @@ void bank_selection_screen() {
 
 void save_bank_selection() {
     set_bank_id(selected_bank);
+    set_bank_selected(true);
 }
 
 void bank_selection_next() {

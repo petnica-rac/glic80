@@ -1,6 +1,6 @@
 #pragma once
 
-
+#include <pico/stdlib.h>                // for bool type
 
 //--------------------------------------------------------
 // DEBUG
@@ -34,3 +34,7 @@ void bank_selection_screen();
 void save_bank_selection();
 
 void bank_selection_next();
+
+bool get_bank_selected();
+
+void set_bank_selected(bool selected);

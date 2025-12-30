@@ -11,9 +11,9 @@
 typedef enum {
     S_MAIN_SCREEN, 
     S_BANK_SELECTION_SCREEN, 
-    S_OPTIONS_SCREEN_CODE_SAVE, 
-    S_OPTIONS_SCREEN_DELETE_BANK, 
-    S_OPTIONS_SCREEN_DELETE_ALL_BANKS, 
+    S_OPTIONS_SCREEN_CLEAR_BANK, 
+    S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, 
+    S_OPTIONS_SCREEN_ABOUT, 
     S_OPTIONS_SCREEN_EXIT, 
     S_LOADING_SCREEN, 
     S_SPLASH_SCREEN, 
@@ -68,7 +68,19 @@ void show_bank_selection() {
     bank_selection_screen();
 }
 void use_selected_bank() {
+    // save selected bank from menu
+    // into `bank_id` variable
     save_bank_selection();
+
+    // if selected bank is empty and program
+    // is loaded into RAM, save the program into the bank
+    int selected_bank = get_bank_id();
+    struct bank_metadata bm = read_bank_metadata();
+    printf("Using bank %d of size %d\n", selected_bank, bm.size[selected_bank]);
+    if (bm.size[selected_bank] == 0 && get_program_length() > 0) {
+        printf("saving code to empty bank \n");
+        save_code_to_current_bank();
+    }
 }
 void bank_selection_done() {
     use_selected_bank();
@@ -80,16 +92,15 @@ void show_options() {
     options_screen();
 }
 //void options_next();
-void option_save_code_to_current_bank() {
-    save_code_to_current_bank();
-    show_main();
-}
-void option_delete_current_bank() {
-    delete_current_bank();
+void option_clear_bank() {
+    clear_program();
+    if (get_bank_selected())
+        delete_current_bank();
     show_main();
 }
 //void delete_all_banks();
-void option_delete_all_banks() {
+void option_clear_all_banks() {
+    clear_program();
     delete_all_banks();
     show_main();
 }
@@ -101,10 +112,14 @@ void z80_control_return() {
     show_main();
 }
 
+void show_about() {
+    // todo...
+}
+
 static const TransitionTable TBL[] = {
     {S_SPLASH_SCREEN, E_SHORT_PRESS, S_MAIN_SCREEN, show_main},
-    {S_SPLASH_SCREEN, E_LONG_PRESS, S_CREDITS_SCREEN, show_credits},
-    {S_CREDITS_SCREEN, E_SHORT_PRESS, S_SPLASH_SCREEN, show_splash},
+    // {S_SPLASH_SCREEN, E_LONG_PRESS, S_CREDITS_SCREEN, show_credits},
+    // {S_CREDITS_SCREEN, E_SHORT_PRESS, S_SPLASH_SCREEN, show_splash},
     {S_MAIN_SCREEN, E_CODE_LOADING, S_LOADING_SCREEN, code_loading}, // show_loading, do_receive
     {S_LOADING_SCREEN, E_CODE_LOADED, S_MAIN_SCREEN, show_main}, 
     {S_MAIN_SCREEN, E_SHORT_PRESS, S_Z80, z80_control_start},
@@ -112,14 +127,14 @@ static const TransitionTable TBL[] = {
     {S_MAIN_SCREEN, E_DOUBLE_PRESS, S_BANK_SELECTION_SCREEN, show_bank_selection},
     {S_BANK_SELECTION_SCREEN, E_LONG_PRESS, S_MAIN_SCREEN, bank_selection_done}, // save_bank_selection, show_main
     {S_BANK_SELECTION_SCREEN, E_SHORT_PRESS, S_BANK_SELECTION_SCREEN, bank_selection_next},
-    {S_MAIN_SCREEN, E_LONG_PRESS, S_OPTIONS_SCREEN_CODE_SAVE, show_options},
-    {S_OPTIONS_SCREEN_CODE_SAVE, E_SHORT_PRESS, S_OPTIONS_SCREEN_DELETE_BANK, options_next}, 
-    {S_OPTIONS_SCREEN_DELETE_BANK, E_SHORT_PRESS, S_OPTIONS_SCREEN_DELETE_ALL_BANKS, options_next},
-    {S_OPTIONS_SCREEN_DELETE_ALL_BANKS, E_SHORT_PRESS, S_OPTIONS_SCREEN_EXIT, options_next},
-    {S_OPTIONS_SCREEN_EXIT, E_SHORT_PRESS, S_OPTIONS_SCREEN_CODE_SAVE, options_next},
-    {S_OPTIONS_SCREEN_CODE_SAVE, E_LONG_PRESS, S_MAIN_SCREEN, option_save_code_to_current_bank}, // save_code_to_current_bank, show_main
-    {S_OPTIONS_SCREEN_DELETE_BANK, E_LONG_PRESS, S_MAIN_SCREEN, option_delete_current_bank}, // delete_current_bank, show_main
-    {S_OPTIONS_SCREEN_DELETE_ALL_BANKS, E_LONG_PRESS, S_MAIN_SCREEN, option_delete_all_banks}, // delete_all_banks, show_main
+    {S_MAIN_SCREEN, E_LONG_PRESS, S_OPTIONS_SCREEN_CLEAR_BANK, show_options},
+    {S_OPTIONS_SCREEN_CLEAR_BANK, E_SHORT_PRESS, S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, options_next}, 
+    {S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, E_SHORT_PRESS, S_OPTIONS_SCREEN_ABOUT, options_next},
+    {S_OPTIONS_SCREEN_ABOUT, E_SHORT_PRESS, S_OPTIONS_SCREEN_EXIT, options_next},
+    {S_OPTIONS_SCREEN_EXIT, E_SHORT_PRESS, S_OPTIONS_SCREEN_CLEAR_BANK, options_next},
+    {S_OPTIONS_SCREEN_CLEAR_BANK, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_bank}, // clear_program, delete_current_bank, show_main
+    {S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_all_banks}, // clear_program, delete_all_banks, show_main
+    {S_OPTIONS_SCREEN_ABOUT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}, // show_main
     {S_OPTIONS_SCREEN_EXIT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}
 };
 
