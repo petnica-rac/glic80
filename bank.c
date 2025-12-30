@@ -142,6 +142,7 @@ void update_bank(int bank) {
 
 void load_bank(int bank) {
     hard_assert(bank<TOTAL_BANKS);
+    clear_program();
     const uint8_t * bank_memory = get_bank_read_mm(get_bank_physical_address(bank));
     struct bank_metadata m = read_bank_metadata();
     program_len = m.size[bank];
