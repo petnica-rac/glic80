@@ -34,8 +34,6 @@ void clear_program();
 
 int get_bank_id();
 void set_bank_id(int bank_id);
-bool get_bank_selected();
-void set_bank_selected(bool selected);
 int get_program_length();
 void set_program_length(int length);
 uint8_t get_program_byte(size_t index);

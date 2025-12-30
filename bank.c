@@ -15,10 +15,6 @@ int bank_id = 0; // ID of the currently loaded bank
 int get_bank_id() {return bank_id;}
 void set_bank_id(int id) {bank_id=id;}
 
-bool bank_selected = false;
-bool get_bank_selected() {return bank_selected;}
-void set_bank_selected(bool selected) {bank_selected=selected;}
-
 int program_len;
 int get_program_length() {return program_len;}
 void set_program_length(int length) {program_len = length;}
@@ -30,29 +26,29 @@ void set_program_byte(size_t index, uint8_t data) {program[index]=data;}
 
 // Reads program name from RAM program buffer
 void read_program_name(uint8_t* name_buffer) {
-    if (get_program_length() > 0) {
-        // if the program has a valid header, it should start with 0x18 
-        if (get_program_byte(0) == 0x18) {
-            int offset = 2;     // offset for program name in bytes 
-            int i = 0;
-            while (program[i + offset] != 0 && i < BANK_NAME_MAX_LEN) { // TODO: string does not have null terminator, read jump relative address to figure out how many bytes there are
-                name_buffer[i] = program[i + offset];
-                i++;
-            }
-            // pad with spaces if name short 
-            while (i < BANK_NAME_MAX_LEN) name_buffer[i++] = (uint8_t)' ';
-            printf("finished reading program name\n");
-            printf("read: %s\n", name_buffer);
-        }
-        else {
-            // no valid header, program is without a name 
-            memcpy(name_buffer, NO_NAME_BANK_STRING, BANK_NAME_MAX_LEN);
-        }
-    }
-    else {
+    if (get_program_length() == 0) {
         // ram buffer is empty 
         memcpy(name_buffer, EMPTY_BANK_STRING, BANK_NAME_MAX_LEN);
+        return;
     }
+
+    if (get_program_byte(0) != 0x18) {
+        // no valid header for the program, so 
+        // no name for the program
+        memcpy(name_buffer, NO_NAME_BANK_STRING, BANK_NAME_MAX_LEN);
+        return;
+    }
+
+    int offset = 2;     // offset for program name in bytes 
+    int i = 0;
+    while (program[i + offset] != 0 && i < BANK_NAME_MAX_LEN) { // TODO: string does not have null terminator, read jump relative address to figure out how many bytes there are
+        name_buffer[i] = program[i + offset];
+        i++;
+    }
+    // pad with spaces if name short 
+    while (i < BANK_NAME_MAX_LEN) name_buffer[i++] = (uint8_t)' ';
+    printf("finished reading program name\n");
+    printf("read: %s\n", name_buffer);
 }
 
 void write_to_flash(const void * data, uint32_t address, size_t size) {

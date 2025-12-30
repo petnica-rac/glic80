@@ -12,6 +12,12 @@ uint8_t options_state = 0;
 int selected_bank = 0;      // currently selected bank in the menu
 
 
+// flag indicating whether a flash bank is selected 
+bool bank_selected = false;
+bool get_bank_selected() {return bank_selected;}
+void set_bank_selected(bool selected) {bank_selected=selected;}
+
+
 static int month_str_to_num(const char *m) {
     if (strcmp(m,"Jan")==0) return 1;
     else if (strcmp(m,"Feb")==0) return 2;

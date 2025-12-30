@@ -132,9 +132,9 @@ static const TransitionTable TBL[] = {
     {S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, E_SHORT_PRESS, S_OPTIONS_SCREEN_ABOUT, options_next},
     {S_OPTIONS_SCREEN_ABOUT, E_SHORT_PRESS, S_OPTIONS_SCREEN_EXIT, options_next},
     {S_OPTIONS_SCREEN_EXIT, E_SHORT_PRESS, S_OPTIONS_SCREEN_CLEAR_BANK, options_next},
-    {S_OPTIONS_SCREEN_CLEAR_BANK, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_bank}, // save_code_to_current_bank, show_main
-    {S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_all_banks}, // delete_current_bank, show_main
-    {S_OPTIONS_SCREEN_ABOUT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}, // delete_all_banks, show_main
+    {S_OPTIONS_SCREEN_CLEAR_BANK, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_bank}, // clear_program, delete_current_bank, show_main
+    {S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_all_banks}, // clear_program, delete_all_banks, show_main
+    {S_OPTIONS_SCREEN_ABOUT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}, // show_main
     {S_OPTIONS_SCREEN_EXIT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}
 };
 

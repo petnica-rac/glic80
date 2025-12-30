@@ -7,7 +7,7 @@
 #include "z80.h"
 #include "bank.h"
 #include "pico/stdlib.h"
-//#include "ui.h"
+#include "ui.h"
 
 int ch;
 
