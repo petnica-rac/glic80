@@ -54,7 +54,7 @@ void show_main() {
     main_screen();
 }
 void show_credits() {
-    credits_screen();
+    //credits_screen();
 }
 void show_loading() {
     loading_screen();
