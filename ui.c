@@ -100,8 +100,19 @@ void about_screen() {
     clear_display();
     uint8_t row = 0;
 
-    // free space for anything additional we want to add to the about screen
-    row = 7;
+    // 50 years of Z80
+    write_display(row++, 1, true, false, "50 godina Z80!");
+    row++;
+
+    // logo animation
+    int start_position = 4;
+    write_display(row, start_position, true, false, "GLI");
+    write_display(row++, start_position+3, false, false, "sin");
+    write_display(row, start_position+3, true, false, "C");
+    write_display(row++, start_position+3+1, false, false, "aki");
+    write_display(row, start_position+3, false, false, "Z");
+    write_display(row++, start_position+3+1, true, false, "80");
+    row++;
 
     // build datetime
     static char build_timestamp_str[11] = "YYMMDDHHMM\0";
@@ -150,29 +161,6 @@ void about_screen() {
             write_display(row + i, 15, true, false, element);
         }
     }
-}
-
-void credits_screen()
-{
-    clear_display();
-    int row = 0;
-    int start_position = 4;
-    write_display(row, start_position, false, false, "GLIC80");
-    row = 4;
-    write_display(row, start_position, true, false, "GLI");
-    write_display(row++, start_position+3, false, false, "sin");
-    write_display(row, start_position+3, true, false, "C");
-    write_display(row++, start_position+3+1, false, false, "aki");
-    write_display(row, start_position+3, false, false, "Z");
-    write_display(row++, start_position+3+1, true, false, "80");
-    row = 11;
-    write_display(row, 0, false, false, "fmaster");
-    write_display(row++, 9, false, false, "nkusla");
-    write_display(row++, 5, false, false, "eru27");
-    write_display(row, 0, false, false, "blin04");
-    write_display(row, 7, false, false, "snstefan");
-    row = 15;
-    write_display(row, 1, true, false, "50 godina Z80!");
 }
 
 void main_screen()

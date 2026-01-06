@@ -17,7 +17,7 @@ typedef enum {
     S_OPTIONS_SCREEN_EXIT, 
     S_LOADING_SCREEN, 
     S_SPLASH_SCREEN, 
-    S_CREDITS_SCREEN, 
+    S_ABOUT_SCREEN, 
     S_Z80
 } State;
 
@@ -54,20 +54,21 @@ void show_main() {
     enable_double_button();
     main_screen();
 }
-void show_credits() {
-    credits_screen();
-}
+
 void show_loading() {
     loading_screen();
 }
+
 void code_loading() {
     show_loading();
     do_receive();
 }
+
 void show_bank_selection() {
     disable_double_button();
     bank_selection_screen();
 }
+
 void use_selected_bank() {
     // save selected bank from menu
     // into `bank_id` variable
@@ -83,46 +84,60 @@ void use_selected_bank() {
         save_code_to_current_bank();
     }
 }
+
 void bank_selection_done() {
     use_selected_bank();
     show_main();
 }
+
 //void bank_selection_next();
+
 void show_options() {
     disable_double_button();
     options_screen();
 }
+
 //void options_next();
+
 void option_clear_bank() {
     clear_program();
     if (get_bank_selected())
         delete_current_bank();
     show_main();
 }
+
 //void delete_all_banks();
+
 void option_clear_all_banks() {
     clear_program();
     delete_all_banks();
     show_main();
 }
+
 void z80_control_start() {
     if(get_program_length() == 0) {
         f.s = S_MAIN_SCREEN;
     } else give_control();
 }
+
 void z80_control_return() {
     take_control();
     show_main();
 }
 
 void show_about() {
-    // todo...
+    about_screen();
+}
+
+// shows option screen on `about` option
+void show_options_about() {
+    show_options();
+    options_next();
+    options_next();
 }
 
 static const TransitionTable TBL[] = {
     {S_SPLASH_SCREEN, E_SHORT_PRESS, S_MAIN_SCREEN, show_main},
-    // {S_SPLASH_SCREEN, E_LONG_PRESS, S_CREDITS_SCREEN, show_credits},
-    // {S_CREDITS_SCREEN, E_SHORT_PRESS, S_SPLASH_SCREEN, show_splash},
     {S_MAIN_SCREEN, E_CODE_LOADING, S_LOADING_SCREEN, code_loading}, // show_loading, do_receive
     {S_LOADING_SCREEN, E_CODE_LOADED, S_MAIN_SCREEN, show_main}, 
     {S_MAIN_SCREEN, E_SHORT_PRESS, S_Z80, z80_control_start},
@@ -137,7 +152,8 @@ static const TransitionTable TBL[] = {
     {S_OPTIONS_SCREEN_EXIT, E_SHORT_PRESS, S_OPTIONS_SCREEN_CLEAR_BANK, options_next},
     {S_OPTIONS_SCREEN_CLEAR_BANK, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_bank}, // clear_program, delete_current_bank, show_main
     {S_OPTIONS_SCREEN_CLEAR_ALL_BANKS, E_LONG_PRESS, S_MAIN_SCREEN, option_clear_all_banks}, // clear_program, delete_all_banks, show_main
-    {S_OPTIONS_SCREEN_ABOUT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}, // show_main
+    {S_OPTIONS_SCREEN_ABOUT, E_LONG_PRESS, S_ABOUT_SCREEN, show_about},
+    {S_ABOUT_SCREEN, E_SHORT_PRESS, S_OPTIONS_SCREEN_ABOUT, show_options_about}, // show_options, options_next, options_next
     {S_OPTIONS_SCREEN_EXIT, E_LONG_PRESS, S_MAIN_SCREEN, show_main}
 };
 
