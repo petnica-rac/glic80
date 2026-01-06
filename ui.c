@@ -212,14 +212,19 @@ void main_screen()
     write_display(row++, 0, false, false, buf);
     row = 13;
     if(program_length > 0) {
-        write_display(row, 0, false, false, ". ");
+        // draw dot
+        write_display_code(row, 0, false, 0x12);
         write_display(row, 4, false, false, "to run");
     }
+
     row++;
-    write_display(row, 0, false, false, "..");
+    // draw two dots
+    write_display_code(row, 0, false, 0x10);
     write_display(row, 4, false, false, "select bank");
+
     row++;
-    write_display(row, 0, false, false, "__");
+    // draw line
+    write_display_code(row, 0, false, 0x09);
     write_display(row, 4, false, false, "options");
 }
 

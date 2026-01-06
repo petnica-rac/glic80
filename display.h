@@ -4,6 +4,7 @@
 #include "pico/stdlib.h"
 
 void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *message);
+void write_display_code(uint8_t row, uint8_t column, bool inverse, uint8_t code);
 void clear_display();
 
 void display_init();
