@@ -261,7 +261,7 @@ void send_display()
     gpio_put(PIN_ALTFN, 0);
 }
 
-// write string send a string pointed to by c to OLED display at current cursor position.
+// write_string send a string pointed to by c to OLED display at current cursor position.
 // writes past the right OLED edge are wrapped to next line.
 void write_string(char *c, bool reverse)
 {
