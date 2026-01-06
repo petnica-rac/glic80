@@ -44,6 +44,7 @@ typedef struct {
     int table_len;
 } FSM;
 
+extern FSM f;
 
 // ui ops
 void show_splash() {
@@ -105,7 +106,9 @@ void option_clear_all_banks() {
     show_main();
 }
 void z80_control_start() {
-    give_control();
+    if(get_program_length() == 0) {
+        f.s = S_MAIN_SCREEN;
+    } else give_control();
 }
 void z80_control_return() {
     take_control();
