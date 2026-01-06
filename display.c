@@ -269,23 +269,16 @@ void write_string(char *c, bool reverse)
     {
         int font = *cc << 3;
 
-        for (int i = 0; i < 8; i++)
-        {
-            if (reverse)
+        if (reverse)
+            for (int i = 0; i < 8; i++)
+            {
                 send_oled_data(~VFont[font + i]);
-            else
+            }
+        else
+            for (int i = 0; i < 8; i++)
+            {
                 send_oled_data(VFont[font + i]);
-        }
-    }
-}
-
-// write_code writes a single character given by code to OLED display at current cursor position.
-void write_code(uint8_t code, bool reverse) {
-    for (int i = 0; i < 8; i++) {
-        if (reverse) 
-            send_oled_data(~VFont[(code << 3) + i]);
-        else 
-            send_oled_data(VFont[(code << 3) + i]);
+            }
     }
 }
 
@@ -307,14 +300,6 @@ void write_display(uint8_t row, uint8_t column, bool inverse, bool clear, char *
             }
         }
     }
-}
-
-// write_display_code writes a single character given by code at position given by row and column.
-// if inverse, the character will be written inversed
-void write_display_code(uint8_t row, uint8_t column, bool inverse, uint8_t code) {
-    column *= 8;
-    cursor(row, column);
-    write_code(code, inverse);
 }
 
 void __no_inline_not_in_flash_func(display_z80_vram)() {

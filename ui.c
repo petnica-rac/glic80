@@ -213,18 +213,18 @@ void main_screen()
     row = 13;
     if(program_length > 0) {
         // draw dot
-        write_display_code(row, 0, false, 0x12);
+        write_display(row, 0, false, false, "\x12");
         write_display(row, 4, false, false, "to run");
     }
 
     row++;
     // draw two dots
-    write_display_code(row, 0, false, 0x10);
+    write_display(row, 0, false, false, "\x10");
     write_display(row, 4, false, false, "select bank");
 
     row++;
     // draw line
-    write_display_code(row, 0, false, 0x09);
+    write_display(row, 0, false, false, "\x09");
     write_display(row, 4, false, false, "options");
 }
 
