@@ -196,18 +196,18 @@ void main_screen()
     if(program_length > 0) {
         // draw dot
         write_display(row, 0, false, false, "\x12");
-        write_display(row, 4, false, false, "to run");
+        write_display(row, 2, false, false, "Run program");
     }
 
     row++;
     // draw two dots
     write_display(row, 0, false, false, "\x10");
-    write_display(row, 4, false, false, "select bank");
+    write_display(row, 2, false, false, "Select bank");
 
     row++;
     // draw line
     write_display(row, 0, false, false, "\x09");
-    write_display(row, 4, false, false, "options");
+    write_display(row, 2, false, false, "Options");
 }
 
 void loading_screen()
