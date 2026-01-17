@@ -95,13 +95,13 @@ void about_screen() {
     uint8_t row = 0;
 
     // 50 years of Z80
-    write_display(row++, 1, true, false, "50 godina Z80!");
+    write_display(row++, 1, false, false, "50 godina Z80");
     row++;
 
     // logo animation
     int start_position = 4;
     write_display(row, start_position, true, false, "GLI");
-    write_display(row++, start_position+3, false, false, "sin");
+    write_display(row++, start_position+3, false, false, "sa");
     write_display(row, start_position+3, true, false, "C");
     write_display(row++, start_position+3+1, false, false, "aki");
     write_display(row, start_position+3, false, false, "Z");
@@ -115,34 +115,35 @@ void about_screen() {
         init_build_timestamp(build_timestamp_str, strlen(build_timestamp_str)+1);
         build_timestamp_initialized = true;
     }
-    write_display(row, 0, false, false, "Built:");
-    write_display(row++, 6, false, false, build_timestamp_str);
+    write_display(row, 0, false, false, "Date:");
+    write_display(row++, 5, false, false, build_timestamp_str);
     row++;
 
     // repository info
-    write_display(row++, 0, false, false, "GH:  petnica-rac");
-    write_display(row++, 0, false, false, "Repo: glic80");
+    write_display(row++, 0, false, false, "GH:petnica-rac");
+    write_display(row++, 0, false, false, "Repo:glic80");
     row++;
 
     // branch name, commit hash, dirty flag
-    char git_short_branch_name[9];
+    char git_short_branch_name[9] = {0};
     snprintf(git_short_branch_name, sizeof(git_short_branch_name), "%.8s", GIT_BRANCH);
     write_display(row, 0, false, false, git_short_branch_name);
+    int short_banch_name_len = strlen(git_short_branch_name);
     if(sizeof(GIT_BRANCH)>8+1) {
         char element[2] = {git_short_branch_name[7],0};
         write_display(row, 7, true, false, element);
     }
-    write_display(row, 8, false, false, ":");
+    write_display(row, short_banch_name_len++, false, false, ":");
     char git_short_hash[7];
     snprintf(git_short_hash, sizeof(git_short_hash), "%.6s", GIT_COMMIT);
-    write_display(row, 9, false, false, git_short_hash);
+    write_display(row, short_banch_name_len, false, false, git_short_hash);
     write_display(row++, 15, GIT_DIRTY, false, GIT_DIRTY ? "d" : " ");
     row++;
 
     // git describe; row should be at least 14 in case that there is overflow (highly likely)
     int available_rows = 16 - row;
     if(available_rows <= 0) return;
-    char git_describe[] = GIT_DESCRIBE;
+    char git_describe[] = "Firmware:"GIT_DESCRIBE;
     int characters_left = strlen(git_describe)-1;
     for(int i=0; i<available_rows; i++) {
         if(characters_left <= 0) break;
