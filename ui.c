@@ -128,15 +128,15 @@ void about_screen() {
     char git_short_branch_name[9] = {0};
     snprintf(git_short_branch_name, sizeof(git_short_branch_name), "%.8s", GIT_BRANCH);
     write_display(row, 0, false, false, git_short_branch_name);
-    int short_banch_name_len = strlen(git_short_branch_name);
+    int short_branch_name_len = strlen(git_short_branch_name);
     if(sizeof(GIT_BRANCH)>8+1) {
         char element[2] = {git_short_branch_name[7],0};
         write_display(row, 7, true, false, element);
     }
-    write_display(row, short_banch_name_len++, false, false, ":");
+    write_display(row, short_branch_name_len++, false, false, ":");
     char git_short_hash[7];
     snprintf(git_short_hash, sizeof(git_short_hash), "%.6s", GIT_COMMIT);
-    write_display(row, short_banch_name_len, false, false, git_short_hash);
+    write_display(row, short_branch_name_len, false, false, git_short_hash);
     write_display(row++, 15, GIT_DIRTY, false, GIT_DIRTY ? "d" : " ");
     row++;
 
