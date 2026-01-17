@@ -219,10 +219,10 @@ void loading_screen()
 void _options_screen()
 {
     clear_display();
-    write_display(0, 0, (options_state == 0), false, "CLEAR BANK");
-    write_display(2, 0, (options_state == 1), false, "CLEAR ALL BANKS");
-    write_display(4, 0, (options_state == 2), false, "ABOUT");
-    write_display(15, 0, (options_state == 3), false, "EXIT");
+    write_display(0, 0, (options_state == 0), false, "CLEAR BANK      ");
+    write_display(2, 0, (options_state == 1), false, "CLEAR ALL BANKS ");
+    write_display(4, 0, (options_state == 2), false, "ABOUT           ");
+    write_display(15, 0, (options_state == 3), false, "EXIT            ");
 }
 
 void options_screen()
