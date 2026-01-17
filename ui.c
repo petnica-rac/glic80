@@ -213,7 +213,7 @@ void main_screen()
 void loading_screen()
 {
     clear_display();
-    write_display(7, 0, false, false, "LOADING CODE...");
+    write_display(7, 3, false, false, "LOADING...");
 }
 
 void _options_screen()
