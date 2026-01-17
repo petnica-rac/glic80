@@ -85,12 +85,6 @@ void splash_screen()
     write_display(12, 0, false, false, "\x20\x20\x20\x17\x17\x17\x17\x20\x17\x17\x17\x17\x20\x20\x20\x20");
     write_display(13, 0, false, false, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
 
-    write_display(14, 0, false, false, "FIRMWARE ");
-    char git_short_hash[7];
-    snprintf(git_short_hash, sizeof(git_short_hash), "%.6s", GIT_COMMIT);
-    write_display(14, 9, false, false, git_short_hash);
-    write_display(14, 15, GIT_DIRTY, false, GIT_DIRTY ? "d" : " ");
-
     write_display(15, 0, false, false, "PUSH ");
     write_display(15, 5, true, false, "X");
     write_display(15, 7, false, false, "TO START ");
