@@ -36,3 +36,5 @@ void bank_selection_next();
 bool get_bank_selected();
 
 void set_bank_selected(bool selected);
+
+#define TOTAL_OPTIONS 4

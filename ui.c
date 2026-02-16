@@ -217,25 +217,40 @@ void loading_screen()
     write_display(7, 3, false, false, "LOADING...");
 }
 
-void _options_screen()
+static inline void _print_option_on_screen(int option) {
+    switch(option) {
+        case 0: write_display(option*2, 0, (options_state == option), false, "CLEAR BANK      "); break;
+        case 1: write_display(option*2, 0, (options_state == option), false, "CLEAR ALL BANKS "); break;
+        case 2: write_display(option*2, 0, (options_state == option), false, "ABOUT           "); break;
+        case 3: write_display(15, 0, (options_state == option), false, "EXIT            "); break;
+        default: break;
+    }
+}
+
+void _options_screen(bool just_update_previous_selection)
 {
-    clear_display();
-    write_display(0, 0, (options_state == 0), false, "CLEAR BANK      ");
-    write_display(2, 0, (options_state == 1), false, "CLEAR ALL BANKS ");
-    write_display(4, 0, (options_state == 2), false, "ABOUT           ");
-    write_display(15, 0, (options_state == 3), false, "EXIT            ");
+    if(!just_update_previous_selection) {
+        clear_display();
+        for(int i = 0; i < TOTAL_OPTIONS; i++) _print_option_on_screen(i);
+    } else {
+        int option = options_state != 0 ? options_state - 1 : TOTAL_OPTIONS - 1;
+        _print_option_on_screen(option);
+        ++option;
+        option %= TOTAL_OPTIONS;
+        _print_option_on_screen(option);
+    }
 }
 
 void options_screen()
 {
     options_state = 0;
-    _options_screen();
+    _options_screen(false);
 }
 
 void options_next()
 {
-    options_state = (options_state + 1) % 4;
-    _options_screen();
+    options_state = (options_state + 1) % TOTAL_OPTIONS;
+    _options_screen(true);
 }
 
 void verification_error()
