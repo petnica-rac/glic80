@@ -250,10 +250,19 @@ void verification_error()
         ;
 }
 
-void _bank_selection_screen() {
-    struct bank_metadata bm = read_bank_metadata();
-    clear_display();
-    for (uint8_t row = 0; row < TOTAL_BANKS; row++) {
+void _bank_selection_screen(bool just_update_previous_selection) {
+    static struct bank_metadata bm;
+    if(!just_update_previous_selection) {
+        bm = read_bank_metadata();
+        clear_display();
+        for (uint8_t row = 0; row < TOTAL_BANKS; row++) {
+            write_display(row, 0, row == selected_bank, true, (char *)bm.names[row]);
+        }
+    } else {
+        int row = selected_bank != 0 ? selected_bank - 1 : TOTAL_BANKS - 1;
+        write_display(row, 0, row == selected_bank, true, (char *)bm.names[row]);
+        ++row;
+        row %= TOTAL_BANKS;
         write_display(row, 0, row == selected_bank, true, (char *)bm.names[row]);
     }
 }
@@ -261,7 +270,7 @@ void _bank_selection_screen() {
 // displays bank selection menu
 void bank_selection_screen() {
     selected_bank = get_bank_id();
-    _bank_selection_screen();
+    _bank_selection_screen(false);
 }
 
 void save_bank_selection() {
@@ -272,5 +281,5 @@ void save_bank_selection() {
 void bank_selection_next() {
     selected_bank = (selected_bank + 1) % TOTAL_BANKS;
     // refresh display
-    _bank_selection_screen();
+    _bank_selection_screen(true);
 }
